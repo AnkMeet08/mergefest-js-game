@@ -1,4 +1,4 @@
-import { COLS, ROWS, START, dayDifficulty } from './config.js';
+import { COLS, ROWS, START, SNACKS, dayDifficulty } from './config.js';
 import { KINDS } from './kinds.js';
 import { BHAWANS } from '../data/bhawans.js';
 import { MENUS } from '../data/menus.js';
@@ -52,6 +52,7 @@ export function generateDay(day, seed) {
     if (lane.type === 'grass') lane.lamps = [lanes[r - 1], lanes[r + 1]].some((n) => n && MOVING[n.type]);
   });
   if (!hasRoute(lanes)) for (const lane of lanes) if (lane.trees) lane.trees.length = 0;
+  placeSnacks(rng, lanes);
 
   const s = seed >>> 0;
   return {
@@ -63,6 +64,21 @@ export function generateDay(day, seed) {
     start: 'lhc',
     lanes,
   };
+}
+
+// Leaves a snack on some of the grass and on LBS field: mostly samosas,
+// some chai, and now and then a spare life.
+function placeSnacks(rng, lanes) {
+  lanes.forEach((lane, r) => {
+    if (r === 0 || r === ROWS - 1) return;
+    if (lane.type !== 'grass' && lane.type !== 'field') return;
+    if (rng.next() >= SNACKS.odds) return;
+    const free = [];
+    for (let c = 0; c < COLS; c++) if (!isBlocked(lane, c)) free.push(c);
+    const roll = rng.next();
+    const kind = roll < 0.12 ? 'life' : roll < 0.45 ? 'chai' : 'samosa';
+    lane.snacks = [{ col: rng.pick(free), kind }];
+  });
 }
 
 // Spreads a lane's landmarks across it: one gets a spot anywhere, two get

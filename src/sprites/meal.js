@@ -1,5 +1,6 @@
 import { circle, ellipse, box } from './shapes.js';
 import { drawStudent } from './student.js';
+import { drawDog } from './dog.js';
 
 // Dinner, played out on the board itself when the student reaches the mess:
 // they walk to a table outside the mess door, a thali lands on it, and they
@@ -88,7 +89,48 @@ export function drawDinner(ctx, T, cols, el, total, from, still) {
       thali(ctx, Math.min(1, eating * 1.1));
     }
   });
+  // A campus dog smells dinner, trots over and sits by the table, wagging.
+  if (el > 0.8) {
+    const come = still ? 1 : ease(Math.min(1, (el - 0.8) / 1.1));
+    const dx = spot.x + 1.3 + (1 - come) * 4;
+    const dog = { phase: come < 1 ? el * 1.6 : 0, look: 0, len: 1 };
+    inTiles(ctx, T, dx, spot.tableY + 0.05, () => {
+      ctx.scale(-0.85, 0.85);
+      drawDog(ctx, dog, {});
+      if (come >= 1 && !still) {
+        ctx.strokeStyle = '#c8a27a';
+        ctx.lineWidth = 0.06;
+        ctx.lineCap = 'round';
+        const wag = Math.sin(el * 18) * 0.5;
+        ctx.beginPath();
+        ctx.moveTo(-0.34, -0.02);
+        ctx.lineTo(-0.34 - Math.cos(1 + wag) * 0.18, -0.02 - Math.sin(1 + wag) * 0.18);
+        ctx.stroke();
+      }
+    });
+  }
+
   if (!seated) return;
+
+  // Hearts drift up: dinner is good.
+  if (!still) {
+    for (let i = 0; i < 2; i++) {
+      const k = ((el - WALK) * 0.6 + i * 0.5) % 1;
+      const hx = (spot.x - 0.35 + i * 0.7 + Math.sin(k * 6 + i) * 0.06) * T;
+      const hy = (spot.seatY - 0.2 - k * 0.6) * T;
+      ctx.save();
+      ctx.globalAlpha = Math.sin(k * Math.PI) * 0.9;
+      ctx.translate(hx, hy);
+      ctx.scale(T * 0.5, T * 0.5);
+      ctx.fillStyle = '#ff7a8c';
+      ctx.beginPath();
+      ctx.moveTo(0, 0.16);
+      ctx.bezierCurveTo(-0.26, -0.02, -0.14, -0.26, 0, -0.1);
+      ctx.bezierCurveTo(0.14, -0.26, 0.26, -0.02, 0, 0.16);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
 
   // Steam off the food.
   ctx.save();

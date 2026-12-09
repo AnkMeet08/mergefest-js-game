@@ -1,4 +1,5 @@
 import { COLS, ROWS, WIN_PAUSE } from './game/config.js';
+import { drawSnack, drawKnocked, drawFx, drawBanner } from './sprites/effects.js';
 import { isBlocked } from './game/level.js';
 import { drawDinner, drawDinnerText, dinnerSpot } from './sprites/meal.js';
 import { SPRITES, drawStudent, drawGround, drawTree, drawLamp, drawLandmark, glow } from './sprites/index.js';
@@ -23,6 +24,8 @@ export function createRenderer(canvas) {
   const ctx = canvas.getContext('2d');
   let size = { width: 0, height: 0, dpr: 1 };
   const cam = { x: 0, y: 0, level: null };
+  const knock = { at: null, start: 0 };
+  let accent = null;
   const still = Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
   // Runs `draw` with tile units: (0, 0) at (x, y) tiles, one tile = 1.
@@ -60,7 +63,11 @@ export function createRenderer(canvas) {
     ctx.setTransform(size.dpr, 0, 0, size.dpr, 0, 0);
     ctx.fillStyle = '#1b1838';
     ctx.fillRect(0, 0, size.width, size.height);
-    ctx.setTransform(size.dpr, 0, 0, size.dpr, -cam.x * T * size.dpr, -cam.y * T * size.dpr);
+    const now = performance.now() / 1000;
+    const shake = still ? 0 : state.shake * 0.5;
+    const ox = cam.x + (Math.random() - 0.5) * shake;
+    const oy = cam.y + (Math.random() - 0.5) * shake;
+    ctx.setTransform(size.dpr, 0, 0, size.dpr, -ox * T * size.dpr, -oy * T * size.dpr);
 
     const first = Math.max(0, Math.floor(cam.y) - 1);
     const last = Math.min(ROWS - 1, Math.ceil(cam.y + viewRows) + 1);
@@ -77,6 +84,7 @@ export function createRenderer(canvas) {
         if (!isBlocked(lane, 0)) inTiles(T, 0.2, r + 0.5, false, () => drawLamp(ctx));
         if (!isBlocked(lane, COLS - 1)) inTiles(T, COLS - 0.2, r + 0.5, false, () => drawLamp(ctx));
       }
+      for (const s of lane.snacks || []) inTiles(T, s.col + 0.5, r + 0.5, false, () => drawSnack(ctx, s.kind, still ? 0 : now + s.col));
       if (!lane.ents) continue;
       for (const e of lane.ents) {
         if (e.x > COLS + 0.2 || e.x + e.len < -0.2) continue;
@@ -90,8 +98,23 @@ export function createRenderer(canvas) {
     if (dinner) {
       drawDinner(ctx, T, COLS, eaten, WIN_PAUSE, { x: px, y: py }, still);
     } else {
-      const blink = state.safe > 0 && Math.floor(state.safe * 10) % 2 === 1;
-      if (!blink) inTiles(T, px, py, false, () => drawStudent(ctx, p.face, Math.sin(p.hop * Math.PI) * 0.16));
+      if (state.hurtAt !== knock.at) {
+        knock.at = state.hurtAt;
+        knock.start = now;
+      }
+      const h = state.hurtAt;
+      if (h) {
+        inTiles(T, h.col + 0.5, h.row + 0.5, false, () => drawKnocked(ctx, h.face, now - knock.start));
+      } else {
+        const blink = state.safe > 0 && Math.floor(state.safe * 10) % 2 === 1;
+        const arc = Math.sin(p.hop * Math.PI);
+        if (!blink) {
+          inTiles(T, px, py, false, () => {
+            ctx.scale(1 - 0.1 * arc, 1 + 0.14 * arc); // stretch mid-hop
+            drawStudent(ctx, p.face, arc * 0.16);
+          });
+        }
+      }
     }
 
     // Night lighting: lamps, floodlights, headlights and buildings.
@@ -119,11 +142,15 @@ export function createRenderer(canvas) {
         }
       }
     }
+    for (const r of visible) {
+      for (const s of lanes[r].snacks || []) glow(ctx, (s.col + 0.5) * T, (r + 0.5) * T, 0.6 * T, 'rgba(255,220,140,0.2)');
+    }
     if (dinner) {
       const spot = dinnerSpot(COLS);
       glow(ctx, spot.x * T, spot.tableY * T, 1.5 * T, 'rgba(255,190,110,0.16)');
     }
     ctx.globalCompositeOperation = 'source-over';
+    for (const f of state.fx) drawFx(ctx, T, f);
     if (dinner) drawDinnerText(ctx, T, COLS, eaten, state.meal, still);
 
     ctx.setTransform(size.dpr, 0, 0, size.dpr, 0, 0);
@@ -134,6 +161,11 @@ export function createRenderer(canvas) {
     v.addColorStop(1, 'rgba(18,14,44,0.45)');
     ctx.fillStyle = v;
     ctx.fillRect(0, 0, W, H);
+
+    if (state.banner) {
+      if (!accent) accent = getComputedStyle(canvas).getPropertyValue('--accent').trim() || '#6435c9';
+      drawBanner(ctx, W, state.banner, accent);
+    }
   }
 
   return {

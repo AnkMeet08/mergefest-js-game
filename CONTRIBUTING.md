@@ -28,6 +28,8 @@ Thanks for helping people get to the mess on time. This repo is part of MergeFes
 | Change scoring, lives or the clock | `src/game/game.js` |
 | Change the clock, lives and score, or the messages | `src/ui/view.js` |
 | Change the dinner scene at the mess | `src/sprites/meal.js` |
+| Add or change a snack | `SNACKS` in `src/game/config.js`, `eatSnack` in `src/game/game.js`, and its drawing in `src/sprites/effects.js` |
+| Change hit, hop, sparkle or text effects | `src/sprites/effects.js` |
 
 ## Opening a pull request
 

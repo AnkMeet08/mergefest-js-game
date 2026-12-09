@@ -7,6 +7,7 @@ import { ROWS, LIVES, START, WIN_PAUSE } from '../src/game/config.js';
 function emptyBoard(game) {
   for (const lane of game.state.level.lanes) {
     if (lane.ents) lane.ents = [];
+    if (lane.snacks) lane.snacks = [];
     if (lane.trees) lane.trees = [];
   }
 }
@@ -84,6 +85,10 @@ test('getting hit costs a life and sends you back to the start', () => {
   game.move(0, -1);
   run(game, 0.05);
   assert.equal(game.state.lives, LIVES - 1);
+  assert.equal(game.state.player.row, ROWS - 2, 'lies flat where they were hit');
+  game.move(0, -1);
+  assert.equal(game.state.player.row, ROWS - 2, 'cannot move while knocked down');
+  run(game, 1);
   assert.equal(game.state.player.row, ROWS - 1);
 });
 
@@ -101,7 +106,7 @@ test('running out of lives ends the run', () => {
   };
   for (let i = 0; i < LIVES; i++) {
     game.move(0, -1);
-    run(game, 1.5);
+    run(game, 2.5);
   }
   assert.equal(game.state.mode, 'over');
   assert.equal(over.title, 'Out of lives');
@@ -134,4 +139,56 @@ test('a high score carries over', () => {
   game.start();
   run(game, game.state.level.seconds + 1);
   assert.equal(game.state.best, 500);
+});
+
+function snackGame(kind) {
+  const game = createGame({ seed: 5 });
+  emptyBoard(game);
+  game.state.level.lanes[ROWS - 2] = { type: 'grass', trees: [], blocks: [], tufts: [], snacks: [{ col: START.col, kind }] };
+  return game;
+}
+
+test('a samosa is worth points, and is eaten once', () => {
+  const game = snackGame('samosa');
+  game.move(0, -1);
+  assert.equal(game.state.score, 10 + 50);
+  assert.equal(game.state.level.lanes[ROWS - 2].snacks.length, 0);
+});
+
+test('chai winds the mess clock back', () => {
+  const game = snackGame('chai');
+  game.start();
+  run(game, 10);
+  const before = game.state.clock;
+  game.move(0, -1);
+  assert.ok(game.state.clock < before - 7);
+});
+
+test('a spare life comes back after a hit, but never past three', () => {
+  const game = snackGame('life');
+  game.state.lives = 2;
+  game.move(0, -1);
+  assert.equal(game.state.lives, 3);
+  const full = snackGame('life');
+  full.move(0, -1);
+  assert.equal(full.state.lives, LIVES);
+  assert.equal(full.state.score, 10 + 100);
+});
+
+test('quick steps forward build a rush that doubles the points', () => {
+  const game = createGame({ seed: 5 });
+  emptyBoard(game);
+  for (const lane of game.state.level.lanes) if (lane.blocks) lane.blocks = [];
+  const scores = [];
+  for (let i = 0; i < 5; i++) {
+    const before = game.state.score;
+    game.move(0, -1);
+    scores.push(game.state.score - before);
+    run(game, 0.15);
+  }
+  assert.deepEqual(scores, [10, 10, 10, 20, 20]);
+  run(game, 1);
+  const before = game.state.score;
+  game.move(0, -1);
+  assert.equal(game.state.score - before, 10, 'a pause ends the rush');
 });

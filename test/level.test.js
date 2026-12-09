@@ -109,3 +109,19 @@ test('gaps stay the same as things move and wrap', () => {
       .forEach((g, i) => assert.ok(Math.abs(g - before[r][i]) < 1e-6));
   });
 });
+
+test('snacks lie on open grass or LBS field, never under a tree or building', () => {
+  let count = 0;
+  for (const seed of SEEDS) {
+    generateDay(1, seed).lanes.forEach((lane, r) => {
+      for (const s of lane.snacks || []) {
+        count += 1;
+        assert.ok(lane.type === 'grass' || lane.type === 'field');
+        assert.ok(r > 0 && r < ROWS - 1);
+        assert.ok(!isBlocked(lane, s.col));
+        assert.ok(['samosa', 'chai', 'life'].includes(s.kind));
+      }
+    });
+  }
+  assert.ok(count > SEEDS.length, 'most days have a few snacks');
+});

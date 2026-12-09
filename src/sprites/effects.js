@@ -1,0 +1,175 @@
+import { circle, ellipse, box } from './shapes.js';
+import { drawStudent } from './student.js';
+
+const FONT = 'Lato, "Helvetica Neue", Arial, sans-serif';
+
+function star(ctx, x, y, r, fill) {
+  ctx.fillStyle = fill;
+  ctx.beginPath();
+  for (let i = 0; i < 10; i++) {
+    const a = -Math.PI / 2 + (i * Math.PI) / 5;
+    const d = i % 2 ? r * 0.45 : r;
+    ctx.lineTo(x + Math.cos(a) * d, y + Math.sin(a) * d);
+  }
+  ctx.closePath();
+  ctx.fill();
+}
+
+// A snack on the grass, centred on (0, 0), one tile = 1. It bobs gently and
+// twinkles so it reads as something to pick up. `t` is seconds, for the bob.
+export function drawSnack(ctx, kind, t) {
+  const bob = Math.sin(t * 3) * 0.04;
+  ellipse(ctx, 0, 0.26, 0.24 - bob, 0.06, 'rgba(0,0,0,0.35)');
+  ctx.save();
+  ctx.translate(0, bob - 0.04);
+  ctx.scale(1.35, 1.35);
+  if (kind === 'samosa') {
+    ctx.fillStyle = '#d9962f';
+    ctx.beginPath();
+    ctx.moveTo(0, -0.2);
+    ctx.lineTo(0.2, 0.14);
+    ctx.lineTo(-0.2, 0.14);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#f0b850';
+    ctx.beginPath();
+    ctx.moveTo(0, -0.13);
+    ctx.lineTo(0.11, 0.08);
+    ctx.lineTo(-0.11, 0.08);
+    ctx.closePath();
+    ctx.fill();
+    circle(ctx, -0.03, 0.02, 0.015, '#b5783f');
+    circle(ctx, 0.04, -0.03, 0.015, '#b5783f');
+  } else if (kind === 'chai') {
+    // A kulhad of chai with steam.
+    ctx.fillStyle = '#b5532e';
+    ctx.beginPath();
+    ctx.moveTo(-0.14, -0.1);
+    ctx.lineTo(0.14, -0.1);
+    ctx.lineTo(0.1, 0.16);
+    ctx.lineTo(-0.1, 0.16);
+    ctx.closePath();
+    ctx.fill();
+    ellipse(ctx, 0, -0.1, 0.14, 0.045, '#8f3d20');
+    ellipse(ctx, 0, -0.1, 0.11, 0.032, '#c98a52');
+    ctx.strokeStyle = 'rgba(240,240,255,0.6)';
+    ctx.lineWidth = 0.025;
+    ctx.lineCap = 'round';
+    for (const dx of [-0.04, 0.05]) {
+      const s = (t * 0.8 + dx * 5) % 1;
+      ctx.globalAlpha = 1 - s;
+      ctx.beginPath();
+      ctx.moveTo(dx, -0.16 - s * 0.12);
+      ctx.quadraticCurveTo(dx + 0.04, -0.21 - s * 0.12, dx, -0.26 - s * 0.12);
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+  } else {
+    // A spare life: a heart.
+    const beat = 1 + Math.max(0, Math.sin(t * 6)) * 0.08;
+    ctx.scale(beat, beat);
+    ctx.fillStyle = '#ff5a6e';
+    ctx.beginPath();
+    ctx.moveTo(0, 0.16);
+    ctx.bezierCurveTo(-0.26, -0.02, -0.14, -0.26, 0, -0.1);
+    ctx.bezierCurveTo(0.14, -0.26, 0.26, -0.02, 0, 0.16);
+    ctx.fill();
+    circle(ctx, -0.07, -0.08, 0.035, 'rgba(255,255,255,0.6)');
+  }
+  ctx.restore();
+  const tw = (Math.sin(t * 2.3) + 1) / 2;
+  star(ctx, 0.26, -0.26, 0.07 * tw, 'rgba(255,240,180,0.9)');
+}
+
+// The student knocked flat after a hit, with stars going round their head.
+// `age` is seconds since the hit.
+export function drawKnocked(ctx, face, age) {
+  const squash = Math.min(1, age / 0.08);
+  ctx.save();
+  ctx.rotate(Math.sin(age * 30) * 0.15 * Math.max(0, 1 - age * 4));
+  ctx.scale(1 + 0.35 * squash, 1 - 0.55 * squash);
+  drawStudent(ctx, face, 0);
+  ctx.restore();
+  for (let i = 0; i < 3; i++) {
+    const a = age * 7 + (i * Math.PI * 2) / 3;
+    star(ctx, Math.cos(a) * 0.3, -0.3 + Math.sin(a) * 0.09, 0.08, i % 2 ? '#ffd36b' : '#fff3c4');
+  }
+}
+
+// Short effects from state.fx, in pixels with the camera applied.
+export function drawFx(ctx, T, f) {
+  const k = f.age / f.life;
+  const x = f.x * T;
+  const y = f.y * T;
+  ctx.save();
+  if (f.type === 'dust') {
+    ctx.globalAlpha = 0.45 * (1 - k);
+    for (const dx of [-0.22, 0, 0.22]) {
+      circle(ctx, x + dx * T * (1 + k), y - k * 0.08 * T, T * (0.05 + 0.07 * k), '#c9c2b4');
+    }
+  } else if (f.type === 'bonk') {
+    // A burst where the student was hit.
+    ctx.globalAlpha = 1 - k;
+    circle(ctx, x, y, T * (0.2 + 0.25 * k), 'rgba(255,90,90,0.35)');
+    ctx.strokeStyle = '#fff';
+    ctx.lineWidth = Math.max(2, T * 0.05);
+    ctx.lineCap = 'round';
+    for (let i = 0; i < 8; i++) {
+      const a = (i * Math.PI) / 4 + 0.2;
+      const r0 = T * (0.3 + 0.3 * k);
+      const r1 = r0 + T * 0.18 * (1 - k);
+      ctx.beginPath();
+      ctx.moveTo(x + Math.cos(a) * r0, y + Math.sin(a) * r0);
+      ctx.lineTo(x + Math.cos(a) * r1, y + Math.sin(a) * r1);
+      ctx.stroke();
+    }
+  } else if (f.type === 'sparkle') {
+    const color = f.kind === 'life' ? '#ff8a9a' : f.kind === 'chai' ? '#ffcf8a' : '#ffe08a';
+    ctx.globalAlpha = 1 - k;
+    ctx.strokeStyle = color;
+    ctx.lineWidth = Math.max(2, T * 0.04);
+    ctx.beginPath();
+    ctx.arc(x, y, T * (0.15 + 0.45 * k), 0, Math.PI * 2);
+    ctx.stroke();
+    for (let i = 0; i < 6; i++) {
+      const a = (i * Math.PI) / 3 + 0.3;
+      star(ctx, x + Math.cos(a) * T * 0.55 * k, y + Math.sin(a) * T * 0.55 * k, T * 0.07 * (1 - k), color);
+    }
+  } else if (f.type === 'text') {
+    const size = Math.max(12, Math.min(f.big ? 24 : 17, T * (f.big ? 0.26 : 0.19)));
+    const pop = Math.min(1, f.age / 0.12);
+    ctx.globalAlpha = k < 0.7 ? 1 : 1 - (k - 0.7) / 0.3;
+    ctx.font = `900 ${size * (0.7 + 0.3 * pop)}px ${FONT}`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = size * 0.3;
+    ctx.strokeStyle = 'rgba(14,12,34,0.85)';
+    const ty = y - k * 0.6 * T;
+    ctx.strokeText(f.text, x, ty);
+    ctx.fillStyle = f.big ? '#ffd36b' : '#fff';
+    ctx.fillText(f.text, x, ty);
+  }
+  ctx.restore();
+}
+
+// "Day 2: Ganga mess", sliding in at the top of the board as a day starts.
+export function drawBanner(ctx, W, banner, accent) {
+  const { age, text } = banner;
+  const inK = Math.min(1, age / 0.3);
+  const outK = Math.max(0, (age - 1.9) / 0.5);
+  const size = Math.max(16, Math.min(26, W * 0.03));
+  ctx.save();
+  ctx.font = `900 ${size}px ${FONT}`;
+  const w = ctx.measureText(text).width + size * 1.6;
+  const h = size * 2;
+  const x = (W - w) / 2;
+  const y = 54 + (1 - (1 - (1 - inK) ** 3)) * -40 - outK * 30;
+  ctx.globalAlpha = inK * (1 - outK);
+  box(ctx, x, y, w, h, h / 2, accent);
+  ctx.fillStyle = '#fff';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(text, W / 2, y + h / 2 + 1);
+  ctx.restore();
+}

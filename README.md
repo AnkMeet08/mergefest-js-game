@@ -1,12 +1,16 @@
 # Cross to the Mess
 
+**Play it: https://bhavi-1266.github.io/mergefest-js-game/**
+
 A tiny campus game for Channel i's 404 page. You're lost on campus, it's 9:10 pm, and the mess shuts at 9:30. Walk the real way from the LHC to your bhawan mess: past the APJ and Gargi blocks, MGCL, the main road, the Main Building (James Thomason Building) and LBS ground. Don't get run over by a cycle, an e-rickshaw, the campus e-buggy or a prof on a scooter, don't walk into the joggers at LBS, don't wake the dogs, and don't lose your ID card to a monkey.
 
 - The map is a long, wide stretch of campus and the camera follows you up it. The route itself is in `src/data/route.js`.
 - Looks like Channel i: Lato, Semantic UI greys, and the visitor's own Channel i theme colour.
-- Plain JavaScript and canvas, no libraries. The whole game is about 13 KB gzipped.
+- Plain JavaScript and canvas, no libraries. The whole game is about 16 KB gzipped.
 - Works with a keyboard, a mouse, or a phone (swipe or tap the board).
-- Reach the mess and your student sits down at a table outside the door and eats a thali of that night's menu, right on the board, before the next day starts.
+- Pick up snacks on the way: a samosa for points, chai to win back a couple of minutes, and now and then a spare life.
+- Keep stepping forward without stopping to build a rush: double points after four quick steps, triple after eight.
+- Reach the mess and your student sits down at a table outside the door and eats a thali of that night's menu, right on the board (a campus dog comes to watch), before the next day starts.
 - Every day is a different bhawan's mess, with faster traffic and less time.
 - Everything is drawn in code. There are no image or sound files.
 
