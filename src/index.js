@@ -42,7 +42,7 @@ class CrossToTheMess extends HTMLElement {
       best: loadBest(),
       onEvent(type, data) {
         if (type === 'start') {
-          view.start.hidden = true;
+          view.hideToast();
           view.hideOverlay();
         } else if (type === 'toast') {
           view.toast(data);
@@ -71,10 +71,11 @@ class CrossToTheMess extends HTMLElement {
       onPause: () => (game.state.paused ? game.resume() : game.pause()),
     });
 
-    view.start.addEventListener('click', () => {
-      game.start();
-      view.canvas.focus();
-    });
+    // No start button: the board is live straight away and the first move
+    // starts the clock.
+    const touch = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+    view.prompt(touch ? 'Swipe or tap to start running' : 'Press an arrow key to start running');
+
     view.overlayButton.addEventListener('click', () => {
       if (game.state.mode === 'over') game.restart();
       else game.resume();

@@ -51,7 +51,6 @@ const HTML = `
   </div>
 </div>
 <div class="bar">
-  <button class="btn" type="button" data-el="start">Start running</button>
   <p class="keys">Arrow keys or WASD to move, P to pause.</p><p class="touch">Swipe, tap the board, or use the buttons below.</p>
 </div>
 <div class="pad" aria-label="Movement buttons">
@@ -62,13 +61,12 @@ const HTML = `
 </div>
 `;
 
-// The DOM around the canvas: scores, messages, the start button and d-pad.
+// The DOM around the canvas: scores, messages, pause and game-over cards, d-pad.
 export function createView(root) {
   root.innerHTML = `<style>${CSS}</style>${HTML}`;
   const $ = (name) => root.querySelector(`[data-el="${name}"]`);
   const el = {
     canvas: $('canvas'),
-    start: $('start'),
     overlayButton: $('overlay-btn'),
     pad: [...root.querySelectorAll('[data-move]')],
   };
@@ -96,6 +94,14 @@ export function createView(root) {
       $('best').textContent = `Best ${Math.max(state.best, state.score)}`;
     },
 
+    // A message that stays up until the next toast, like "press a key to start".
+    prompt(text) {
+      const t = $('toast');
+      clearTimeout(toastTimer);
+      t.textContent = text;
+      t.classList.add('on');
+    },
+
     toast(text) {
       const t = $('toast');
       t.textContent = text;
@@ -110,6 +116,11 @@ export function createView(root) {
       el.overlayButton.textContent = button;
       $('overlay').hidden = false;
       el.overlayButton.focus();
+    },
+
+    hideToast() {
+      clearTimeout(toastTimer);
+      $('toast').classList.remove('on');
     },
 
     hideOverlay() {
