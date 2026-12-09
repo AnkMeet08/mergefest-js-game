@@ -1,130 +1,194 @@
 import { circle, ellipse, box } from './shapes.js';
+import { drawStudent } from './student.js';
+
+// Dinner, played out on the board itself when the student reaches the mess:
+// they walk to a table outside the mess door, a thali lands on it, and they
+// eat until the next day starts. Everything here is in pixels with the
+// camera already applied; `T` is the tile size.
 
 const FONT = 'Lato, "Helvetica Neue", Arial, sans-serif';
+const WALK = 0.6; // seconds to walk to the table
+const BITE = 0.8; // seconds per spoonful
 const cap = (s) => s[0].toUpperCase() + s.slice(1);
+const ease = (k) => 1 - (1 - k) ** 2;
 
-function face(ctx, x, y, r, chew) {
-  ellipse(ctx, x, y + r * 1.75, r * 1.55, r * 0.8, '#3fb6a8');
-  circle(ctx, x, y - r * 0.08, r * 1.02, '#2a1d17');
-  circle(ctx, x, y + r * 0.06, r * 0.92, '#c68a5e');
-  ellipse(ctx, x, y - r * 0.55, r * 0.86, r * 0.38, '#2a1d17');
-  ctx.strokeStyle = '#2a1d17';
-  ctx.lineWidth = Math.max(2, r * 0.08);
-  ctx.lineCap = 'round';
-  for (const side of [-1, 1]) {
-    ctx.beginPath();
-    ctx.arc(x + side * r * 0.36, y + r * 0.04, r * 0.14, Math.PI * 1.15, Math.PI * 1.85);
-    ctx.stroke();
-    circle(ctx, x + side * r * 0.56, y + r * 0.3, r * 0.14, 'rgba(232,106,146,0.45)');
-  }
-  ellipse(ctx, x, y + r * 0.52, r * 0.22, r * (0.06 + 0.14 * chew), '#7a2e22');
+// Where the seat and table are, in tiles: just below the mess door.
+export function dinnerSpot(cols) {
+  return { x: Math.floor(cols / 2) + 0.5, seatY: 1.08, tableY: 1.56 };
 }
 
-function bowl(ctx, x, y, r, food, left) {
-  circle(ctx, x, y, r, '#aab1ba');
-  circle(ctx, x, y, r * 0.86, '#d3d8de');
-  if (left > 0.05) circle(ctx, x, y, r * 0.74 * (0.35 + 0.65 * left), food);
-}
-
-// A steel thali with dal, rajma and kheer in katoris, a heap of rice and a
-// roti. `eaten` runs from 0 (full) to 1 (mostly gone).
-function thali(ctx, x, y, R, eaten) {
-  const left = 1 - 0.75 * eaten;
-  ellipse(ctx, x, y + R * 0.95, R * 0.95, R * 0.14, 'rgba(0,0,0,0.12)');
-  circle(ctx, x, y, R, '#a9b0b9');
-  circle(ctx, x, y, R * 0.9, '#dde1e6');
-  circle(ctx, x - R * 0.2, y - R * 0.25, R * 0.5, 'rgba(255,255,255,0.35)');
-  bowl(ctx, x - R * 0.46, y - R * 0.32, R * 0.25, '#e8b23a', left);
-  bowl(ctx, x + R * 0.04, y - R * 0.5, R * 0.25, '#8f3a22', left);
-  bowl(ctx, x + R * 0.5, y - R * 0.22, R * 0.25, '#f4ecd8', left);
-  if (left > 0.05) {
-    ellipse(ctx, x - R * 0.24, y + R * 0.36, R * 0.38 * left, R * 0.2 * left, '#fbf8f0');
-    for (let i = 0; i < 7; i++) {
-      ellipse(ctx, x - R * 0.24 + Math.cos(i * 2.4) * R * 0.22 * left, y + R * 0.36 + Math.sin(i * 2.4) * R * 0.1 * left, R * 0.04, R * 0.02, '#e6dfcb');
-    }
-  }
-  const roti = R * 0.27 * (0.45 + 0.55 * left);
-  circle(ctx, x + R * 0.42, y + R * 0.32, roti, '#e2b97c');
-  for (let i = 0; i < 4; i++) circle(ctx, x + R * 0.42 + Math.cos(i * 1.7) * roti * 0.5, y + R * 0.32 + Math.sin(i * 1.7) * roti * 0.5, R * 0.03, '#b5783f');
-}
-
-// The dinner scene when the student reaches the mess: a card over the board
-// with the student happily chewing, a spoon going from thali to mouth, steam,
-// and the day's menu. `progress` runs 0 to 1 over the dinner; `time` drives
-// the little loops; `still` (reduced motion) freezes them.
-export function drawMeal(ctx, W, H, meal, progress, time, still, accent) {
-  const t = still ? 0.4 : time;
+function inTiles(ctx, T, x, y, draw) {
   ctx.save();
-  ctx.globalAlpha = Math.min(1, progress * 6);
-  ctx.fillStyle = 'rgba(10,8,30,0.6)';
-  ctx.fillRect(0, 0, W, H);
+  ctx.translate(x * T, y * T);
+  ctx.scale(T, T);
+  draw();
+  ctx.restore();
+}
 
-  const cw = Math.min(W - 32, 360);
-  const ch = Math.min(H - 32, 350);
-  const S = Math.min(cw / 360, ch / 350);
-  const x0 = (W - cw) / 2;
-  const y0 = (H - ch) / 2;
-  const pop = still ? 1 : 0.92 + 0.08 * Math.min(1, progress * 8);
-  ctx.translate(W / 2, H / 2);
-  ctx.scale(pop, pop);
-  ctx.translate(-W / 2, -H / 2);
-  box(ctx, x0, y0, cw, ch, 8, '#fff');
+function katori(ctx, x, y, food, left) {
+  circle(ctx, x, y, 0.075, '#9aa2ad');
+  circle(ctx, x, y, 0.062, '#d3d8de');
+  if (left > 0.05) circle(ctx, x, y, 0.05 * (0.35 + 0.65 * left), food);
+}
 
-  const cx = W / 2;
-  const faceY = y0 + 104 * S;
-  const plateY = y0 + 222 * S;
-  const r = 32 * S;
-  const R = 66 * S;
-  const chew = still ? 0.3 : 0.5 + 0.5 * Math.sin(t * 12);
+// A steel thali seen from above, centred on (0, 0), one tile = 1: dal,
+// rajma and kheer in katoris, rice and a roti. It empties as `eaten` goes
+// from 0 to 1.
+function thali(ctx, eaten) {
+  const left = 1 - 0.8 * eaten;
+  circle(ctx, 0, 0, 0.27, '#9aa2ad');
+  circle(ctx, 0, 0, 0.24, '#dde1e6');
+  katori(ctx, -0.13, -0.1, '#e8b23a', left);
+  katori(ctx, 0.02, -0.15, '#8f3a22', left);
+  katori(ctx, 0.15, -0.06, '#f4ecd8', left);
+  if (left > 0.05) ellipse(ctx, -0.07, 0.1, 0.1 * left, 0.06 * left, '#fbf8f0');
+  const roti = 0.075 * (0.4 + 0.6 * left);
+  circle(ctx, 0.11, 0.1, roti, '#e2b97c');
+  circle(ctx, 0.11 + roti * 0.3, 0.1 - roti * 0.2, 0.012, '#b5783f');
+  circle(ctx, 0.11 - roti * 0.4, 0.1 + roti * 0.3, 0.012, '#b5783f');
+}
 
-  face(ctx, cx, faceY, r, chew);
+// The student, the table and the food. `el` is seconds since arriving,
+// `total` how long dinner lasts, `from` where the student stood ({x, y} in
+// tiles), `still` true when the visitor prefers reduced motion.
+export function drawDinner(ctx, T, cols, el, total, from, still) {
+  const spot = dinnerSpot(cols);
+  const walk = still ? 1 : ease(Math.min(1, el / WALK));
+  const sx = from.x + (spot.x - from.x) * walk;
+  const sy = from.y + (spot.seatY - from.y) * walk;
+  const seated = walk >= 1;
+  const eating = seated ? Math.max(0, el - WALK) / (total - WALK) : 0;
 
-  ctx.strokeStyle = 'rgba(170,182,200,0.8)';
-  ctx.lineWidth = 2 * S;
+  if (seated) {
+    const bob = still ? 0 : Math.abs(Math.sin(el * 7)) * 0.03;
+    inTiles(ctx, T, sx, sy, () => {
+      ctx.scale(1.25, 1.25);
+      drawStudent(ctx, 2, bob);
+    });
+  } else {
+    const sideways = Math.abs(spot.x - from.x) > Math.abs(spot.seatY - from.y);
+    const face = sideways ? (spot.x > from.x ? 1 : 3) : 2;
+    inTiles(ctx, T, sx, sy, () => drawStudent(ctx, face, Math.abs(Math.sin(el * 14)) * 0.08));
+  }
+
+  // The table pops in, with the thali on it once the student sits down.
+  const pop = still ? 1 : Math.min(1, el / 0.3);
+  const grow = 0.6 + 0.4 * pop + 0.12 * Math.sin(pop * Math.PI);
+  inTiles(ctx, T, spot.x, spot.tableY, () => {
+    ctx.scale(grow, grow);
+    ellipse(ctx, 0, 0.38, 0.82, 0.08, 'rgba(0,0,0,0.35)');
+    box(ctx, -0.85, -0.34, 1.7, 0.7, 0.07, '#7a4a2a');
+    box(ctx, -0.8, -0.3, 1.6, 0.62, 0.06, '#a86f43');
+    for (const y of [-0.14, 0.02, 0.18]) box(ctx, -0.8, y, 1.6, 0.015, 0, 'rgba(90,50,25,0.35)');
+    circle(ctx, 0.6, -0.1, 0.08, '#9aa2ad'); // a steel glass of water
+    circle(ctx, 0.6, -0.1, 0.062, '#cfe6f2');
+    if (seated) {
+      ctx.translate(0, 0.02);
+      ctx.scale(1.25, 1.25);
+      thali(ctx, Math.min(1, eating * 1.1));
+    }
+  });
+  if (!seated) return;
+
+  // Steam off the food.
+  ctx.save();
+  ctx.strokeStyle = 'rgba(235,240,255,0.55)';
+  ctx.lineWidth = Math.max(1.5, T * 0.025);
+  ctx.lineCap = 'round';
   for (let i = 0; i < 3; i++) {
-    const rise = ((t * 18 + i * 11) % 26) * S;
-    const bx = cx + (i - 1) * R * 0.48;
-    const by = plateY - R * 0.62 - rise;
-    ctx.globalAlpha = Math.min(1, progress * 6) * (1 - rise / (26 * S));
+    const rise = still ? 0.15 : ((el * 0.5 + i * 0.33) % 1) * 0.35;
+    const bx = (spot.x - 0.12 + i * 0.12) * T;
+    const by = (spot.tableY - 0.05 - rise) * T;
+    ctx.globalAlpha = 1 - rise / 0.35;
     ctx.beginPath();
     ctx.moveTo(bx, by);
-    ctx.quadraticCurveTo(bx + 6 * S, by - 6 * S, bx, by - 12 * S);
-    ctx.quadraticCurveTo(bx - 6 * S, by - 18 * S, bx, by - 24 * S);
+    ctx.quadraticCurveTo(bx + 0.05 * T, by - 0.05 * T, bx, by - 0.1 * T);
+    ctx.quadraticCurveTo(bx - 0.05 * T, by - 0.15 * T, bx, by - 0.2 * T);
     ctx.stroke();
   }
-  ctx.globalAlpha = Math.min(1, progress * 6);
+  ctx.restore();
 
-  thali(ctx, cx, plateY, R, Math.min(1, progress * 1.15));
+  // The right arm carries spoonfuls from the thali up to the mouth.
+  const phase = still ? 0.3 : ((el - WALK) / BITE) % 1;
+  const lift = 0.5 - 0.5 * Math.cos(phase * Math.PI * 2);
+  const hx = spot.x + 0.04 - 0.04 * lift;
+  const hy = spot.tableY + 0.02 - (spot.tableY - spot.seatY - 0.05) * lift;
+  inTiles(ctx, T, 0, 0, () => {
+    ctx.strokeStyle = '#3fb6a8';
+    ctx.lineWidth = 0.09;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(spot.x + 0.3, spot.seatY + 0.05);
+    ctx.lineTo(hx - 0.07, hy + 0.04);
+    ctx.stroke();
+    circle(ctx, hx - 0.07, hy + 0.04, 0.05, '#c68a5e');
+    ctx.strokeStyle = '#8f97a3';
+    ctx.lineWidth = 0.03;
+    ctx.beginPath();
+    ctx.moveTo(hx - 0.07, hy + 0.04);
+    ctx.lineTo(hx, hy);
+    ctx.stroke();
+    ellipse(ctx, hx, hy, 0.045, 0.03, '#c9ced6');
+    if (lift > 0.1 && phase < 0.5) circle(ctx, hx, hy, 0.022, '#fbf8f0');
+  });
+}
 
-  const phase = still ? 0.25 : (t * 1.4) % 1;
-  const s = 0.5 - 0.5 * Math.cos(phase * Math.PI * 2);
-  const sx = cx - R * 0.2 + (R * 0.2 - r * 0.05) * s;
-  const sy = plateY + R * 0.1 + (faceY + r * 0.62 - plateY - R * 0.1) * s;
-  ctx.strokeStyle = '#8f97a3';
-  ctx.lineWidth = 4 * S;
-  ctx.lineCap = 'round';
+function bubble(ctx, x, y, text, size) {
+  ctx.font = `800 ${size}px ${FONT}`;
+  const w = ctx.measureText(text).width + size * 1.1;
+  const h = size * 1.7;
+  box(ctx, x, y - h, w, h, h / 2, '#fff');
+  ctx.fillStyle = '#fff';
   ctx.beginPath();
-  ctx.moveTo(sx + 6 * S, sy + 2 * S);
-  ctx.lineTo(sx + R * 0.7, sy + R * 0.3);
-  ctx.stroke();
-  ellipse(ctx, sx, sy, 9 * S, 5.5 * S, '#c9ced6');
-  if (phase < 0.5) circle(ctx, sx, sy - 1.5 * S, 4 * S, '#fbf8f0');
-
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'alphabetic';
+  ctx.moveTo(x + size * 0.5, y - 1);
+  ctx.lineTo(x + size * 0.1, y + size * 0.55);
+  ctx.lineTo(x + size * 1.1, y - 1);
+  ctx.fill();
   ctx.fillStyle = 'rgba(0,0,0,0.87)';
-  ctx.font = `900 ${Math.round(20 * Math.max(0.8, S))}px ${FONT}`;
-  ctx.fillText('Made it! Dinner is served', cx, y0 + 34 * S);
-  ctx.font = `700 ${Math.round(15 * Math.max(0.85, S))}px ${FONT}`;
-  ctx.fillStyle = 'rgba(0,0,0,0.6)';
-  ctx.fillText(`${cap(meal.menu)} at ${meal.bhawan} mess`, cx, y0 + ch - 34 * S);
-  ctx.fillStyle = accent;
-  ctx.fillText(`+${meal.bonus} points`, cx, y0 + ch - 12 * S);
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(text, x + size * 0.55, y - h / 2);
+}
 
-  const pop2 = Math.min(1, progress * 2);
-  ctx.globalAlpha = Math.min(1, progress * 6) * (1 - pop2 * 0.6);
-  ctx.font = `900 ${Math.round(16 * Math.max(0.85, S))}px ${FONT}`;
-  ctx.fillStyle = accent;
-  ctx.fillText('yum!', cx + r * 1.9, faceY - r * 0.6 - pop2 * 14 * S);
+// The words over the scene: the menu in a speech bubble, the points
+// floating up, and a "yum!" now and then. Drawn after the night lighting so
+// they stay crisp.
+export function drawDinnerText(ctx, T, cols, el, meal, still) {
+  if (el < WALK) return;
+  const spot = dinnerSpot(cols);
+  const size = Math.max(12, Math.min(22, T * 0.24));
+  const k = el - WALK;
+  ctx.save();
+
+  const appear = still ? 1 : Math.min(1, k / 0.25);
+  ctx.globalAlpha = appear;
+  bubble(ctx, (spot.x + 0.22) * T, (spot.seatY - 0.22) * T - (1 - appear) * 6, `${cap(meal.menu)}!`, size);
+
+  ctx.lineWidth = size * 0.28;
+  ctx.lineJoin = 'round';
+  ctx.strokeStyle = 'rgba(14,12,34,0.8)';
+  ctx.textBaseline = 'middle';
+
+  const rise = still ? 0.3 : Math.min(1, k / 2.4);
+  ctx.globalAlpha = 1 - rise * 0.6;
+  ctx.font = `900 ${size * 1.1}px ${FONT}`;
+  ctx.textAlign = 'right';
+  const px = (spot.x - 0.95) * T;
+  const py = (spot.tableY - rise * 0.45) * T;
+  ctx.strokeText(`+${meal.bonus}`, px, py);
+  ctx.fillStyle = '#ffd36b';
+  ctx.fillText(`+${meal.bonus}`, px, py);
+
+  const phase = (k / BITE) % 1;
+  if (!still && phase > 0.45 && phase < 0.9 && Math.floor(k / BITE) % 2 === 1) {
+    ctx.globalAlpha = 1 - (phase - 0.45) / 0.45;
+    ctx.font = `900 ${size}px ${FONT}`;
+    ctx.textAlign = 'left';
+    const yx = (spot.x + 0.92) * T;
+    const yy = (spot.tableY + 0.1 - (phase - 0.45) * 0.4) * T;
+    ctx.strokeText('yum!', yx, yy);
+    ctx.fillStyle = '#fff';
+    ctx.fillText('yum!', yx, yy);
+  }
   ctx.restore();
 }

@@ -1,6 +1,6 @@
 import { COLS, ROWS, WIN_PAUSE } from './game/config.js';
 import { isBlocked } from './game/level.js';
-import { drawMeal } from './sprites/meal.js';
+import { drawDinner, drawDinnerText, dinnerSpot } from './sprites/meal.js';
 import { SPRITES, drawStudent, drawGround, drawTree, drawLamp, drawLandmark, glow } from './sprites/index.js';
 
 const LAMP = 'rgba(255,196,110,0.22)';
@@ -85,8 +85,14 @@ export function createRenderer(canvas) {
       }
     }
 
-    const blink = state.safe > 0 && Math.floor(state.safe * 10) % 2 === 1;
-    if (!blink) inTiles(T, px, py, false, () => drawStudent(ctx, p.face, Math.sin(p.hop * Math.PI) * 0.16));
+    const dinner = state.mode === 'won' && state.meal;
+    const eaten = WIN_PAUSE - state.wait;
+    if (dinner) {
+      drawDinner(ctx, T, COLS, eaten, WIN_PAUSE, { x: px, y: py }, still);
+    } else {
+      const blink = state.safe > 0 && Math.floor(state.safe * 10) % 2 === 1;
+      if (!blink) inTiles(T, px, py, false, () => drawStudent(ctx, p.face, Math.sin(p.hop * Math.PI) * 0.16));
+    }
 
     // Night lighting: lamps, floodlights, headlights and buildings.
     ctx.globalCompositeOperation = 'lighter';
@@ -113,7 +119,12 @@ export function createRenderer(canvas) {
         }
       }
     }
+    if (dinner) {
+      const spot = dinnerSpot(COLS);
+      glow(ctx, spot.x * T, spot.tableY * T, 1.5 * T, 'rgba(255,190,110,0.16)');
+    }
     ctx.globalCompositeOperation = 'source-over';
+    if (dinner) drawDinnerText(ctx, T, COLS, eaten, state.meal, still);
 
     ctx.setTransform(size.dpr, 0, 0, size.dpr, 0, 0);
     const W = size.width;
@@ -123,12 +134,6 @@ export function createRenderer(canvas) {
     v.addColorStop(1, 'rgba(18,14,44,0.45)');
     ctx.fillStyle = v;
     ctx.fillRect(0, 0, W, H);
-
-    if (state.mode === 'won' && state.meal) {
-      const eaten = WIN_PAUSE - state.wait;
-      const accent = getComputedStyle(canvas).getPropertyValue('--accent').trim() || '#6435c9';
-      drawMeal(ctx, W, H, state.meal, eaten / WIN_PAUSE, eaten, still, accent);
-    }
   }
 
   return {

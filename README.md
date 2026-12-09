@@ -6,7 +6,7 @@ A tiny campus game for Channel i's 404 page. You're lost on campus, it's 9:10 pm
 - Looks like Channel i: Lato, Semantic UI greys, and the visitor's own Channel i theme colour.
 - Plain JavaScript and canvas, no libraries. The whole game is about 13 KB gzipped.
 - Works with a keyboard, a mouse, or a phone (swipe or tap the board).
-- Reach the mess and you sit down to a thali of that night's menu before the next day starts.
+- Reach the mess and your student sits down at a table outside the door and eats a thali of that night's menu, right on the board, before the next day starts.
 - Every day is a different bhawan's mess, with faster traffic and less time.
 - Everything is drawn in code. There are no image or sound files.
 
