@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { generateDay, advanceLanes, hasRoute, SPAN } from '../src/game/level.js';
-import { ROWS, dayDifficulty } from '../src/game/config.js';
+import { generateDay, advanceLanes, hasRoute, isBlocked, SPAN } from '../src/game/level.js';
+import { ROWS, COLS, dayDifficulty } from '../src/game/config.js';
 import { createRng } from '../src/engine/rng.js';
+import { KINDS } from '../src/game/kinds.js';
 
 const SEEDS = Array.from({ length: 150 }, (_, i) => i * 7717 + 3);
 const DAYS = [1, 2, 3, 5, 8, 12];
@@ -21,18 +22,46 @@ test('the same seed gives the same day', () => {
   assert.notDeepEqual(generateDay(3, 42), generateDay(3, 43));
 });
 
-test('the mess is at the top, LHC at the bottom, lanes in between', () => {
+test('the mess is at the top, the start at the bottom, lanes in between', () => {
   for (const seed of SEEDS) {
     const { lanes } = generateDay(1, seed);
     assert.equal(lanes.length, ROWS);
     assert.equal(lanes[0].type, 'mess');
-    assert.equal(lanes[ROWS - 1].type, 'lhc');
+    assert.equal(lanes[ROWS - 1].type, 'start');
     assert.equal(lanes[1].type, 'grass');
-    for (const lane of lanes.slice(1, -1)) assert.ok(['grass', 'road', 'track', 'path'].includes(lane.type));
+    for (const lane of lanes.slice(1, -1)) assert.ok(['grass', 'road', 'track', 'path', 'ground'].includes(lane.type));
+    assert.ok(lanes.filter((l) => l.type === 'ground').length <= 1, 'LBS ground at most once');
+    lanes.forEach((l, r) => {
+      if (r > 0 && l.type !== 'road' && l.type !== 'grass') assert.notEqual(lanes[r - 1].type, l.type);
+    });
   }
 });
 
-test('trees never wall off the mess', () => {
+test('the first day starts at the APJ block', () => {
+  for (const seed of SEEDS) assert.equal(generateDay(1, seed).start, 'apj');
+});
+
+test('landmarks sit on grass, inside the board, never on the start place', () => {
+  let seen = 0;
+  for (const seed of SEEDS) {
+    for (const day of DAYS) {
+      const { lanes, start } = generateDay(day, seed);
+      for (const lane of lanes) {
+        for (const b of lane.blocks || []) {
+          seen += 1;
+          assert.equal(lane.type, 'grass');
+          assert.ok(b.col >= 0 && b.col + b.w <= COLS);
+          assert.notEqual(b.id, start);
+          for (const t of lane.trees) assert.ok(t < b.col || t >= b.col + b.w, 'tree inside a landmark');
+          assert.ok(isBlocked(lane, b.col) && isBlocked(lane, b.col + b.w - 1));
+        }
+      }
+    }
+  }
+  assert.ok(seen > SEEDS.length, 'landmarks should be common');
+});
+
+test('trees and landmarks never wall off the mess', () => {
   for (const seed of SEEDS) for (const day of DAYS) assert.ok(hasRoute(generateDay(day, seed).lanes));
 });
 
@@ -50,7 +79,7 @@ test('every lane leaves room to stand between things', () => {
         if (!lane.ents) continue;
         assert.ok(lane.ents.length > 0, `empty ${lane.type} lane`);
         for (const g of gaps(lane)) {
-          if (lane.kind === 'dog' && g < 0.3) continue; // dogs in one pack
+          if (KINDS[lane.kind].pack && g < 0.3) continue; // dogs or joggers in one pack
           assert.ok(g >= gap - 1e-9, `gap ${g} < ${gap} on day ${day}`);
         }
       }

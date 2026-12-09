@@ -5,6 +5,7 @@ export const HIT = {
   scooter: ['A prof on a scooter. He did not stop.', 'A prof on a scooter. Attendance marked, you are not.'],
   dog: ['The dogs were chasing a cycle. You were in the way.', 'A dog pack on patrol. You lost.'],
   dogAsleep: ['You stepped on a sleeping dog. Bad idea.', 'Never wake a sleeping dog.'],
+  jogger: ['An evening jogger at LBS. They did not break stride.', 'You walked into the 9 pm walking group at LBS.'],
   monkey: ['A monkey ran off with your ID card.', 'A monkey took your chips and your dignity.'],
 };
 

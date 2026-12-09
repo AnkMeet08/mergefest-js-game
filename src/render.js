@@ -1,8 +1,10 @@
 import { COLS, ROWS } from './game/config.js';
-import { SPRITES, drawStudent, drawGround, drawTree, drawLamp, glow } from './sprites/index.js';
+import { isBlocked } from './game/level.js';
+import { SPRITES, drawStudent, drawGround, drawTree, drawLamp, drawLandmark, glow } from './sprites/index.js';
 
 const LAMP = 'rgba(255,196,110,0.22)';
 const HEADLIGHT = 'rgba(255,240,190,0.16)';
+const FLOOD = 'rgba(210,225,255,0.16)';
 
 // Draws the whole board from the game state, once per frame.
 export function createRenderer(canvas) {
@@ -30,9 +32,10 @@ export function createRenderer(canvas) {
 
     lanes.forEach((lane, r) => {
       if (lane.trees) for (const c of lane.trees) inTiles(T, c, r, false, () => drawTree(ctx));
+      if (lane.blocks) for (const b of lane.blocks) drawLandmark(ctx, T, b.id, b.col, r, b.w);
       if (lane.lamps) {
-        inTiles(T, 0.2, r + 0.5, false, () => drawLamp(ctx));
-        inTiles(T, COLS - 0.2, r + 0.5, false, () => drawLamp(ctx));
+        if (!isBlocked(lane, 0)) inTiles(T, 0.2, r + 0.5, false, () => drawLamp(ctx));
+        if (!isBlocked(lane, COLS - 1)) inTiles(T, COLS - 0.2, r + 0.5, false, () => drawLamp(ctx));
       }
       if (!lane.ents) return;
       const sprite = SPRITES[lane.kind];
@@ -60,6 +63,14 @@ export function createRenderer(canvas) {
         glow(ctx, 0.2 * T, y, 1.3 * T, LAMP);
         glow(ctx, (COLS - 0.2) * T, y, 1.3 * T, LAMP);
       }
+      if (lane.type === 'ground') {
+        glow(ctx, 0.3 * T, y, 2 * T, FLOOD);
+        glow(ctx, (COLS - 0.3) * T, y, 2 * T, FLOOD);
+      }
+      for (const b of lane.blocks || []) {
+        const gold = b.id === 'thomason';
+        glow(ctx, (b.col + b.w / 2) * T, y, (b.w / 2 + 0.6) * T, gold ? 'rgba(255,200,90,0.22)' : 'rgba(255,210,150,0.12)');
+      }
       if (lane.kind === 'rickshaw' || lane.kind === 'scooter') {
         for (const e of lane.ents) {
           const front = lane.dir > 0 ? e.x + e.len : e.x;
@@ -70,8 +81,8 @@ export function createRenderer(canvas) {
     ctx.globalCompositeOperation = 'source-over';
 
     const v = ctx.createRadialGradient(W / 2, H / 2, H * 0.35, W / 2, H / 2, H * 0.78);
-    v.addColorStop(0, 'rgba(4,10,8,0)');
-    v.addColorStop(1, 'rgba(4,10,8,0.45)');
+    v.addColorStop(0, 'rgba(18,14,44,0)');
+    v.addColorStop(1, 'rgba(18,14,44,0.5)');
     ctx.fillStyle = v;
     ctx.fillRect(0, 0, W, H);
   }

@@ -1,7 +1,8 @@
 import { COLS, ROWS, START, LIVES, HOP_TIME, SAFE_TIME, WIN_PAUSE, CLOCK } from './config.js';
-import { generateDay, advanceLanes, hitAt, isTree } from './level.js';
+import { generateDay, advanceLanes, hitAt, isBlocked } from './level.js';
 import { createRng } from '../engine/rng.js';
 import { HIT, CLOSED } from '../data/messages.js';
+import { placeName } from '../data/places.js';
 
 // The rules of the game, with no drawing and no DOM, so they can be tested.
 // Modes: ready (traffic runs, waiting for the first move), play, won (eating),
@@ -76,7 +77,7 @@ export function createGame({ seed = 1, best = 0, onEvent = () => {} } = {}) {
     const col = p.col + dc;
     const row = p.row + dr;
     if (col < 0 || col >= COLS || row < 0 || row >= ROWS) return;
-    if (isTree(state.level.lanes[row], col)) return;
+    if (isBlocked(state.level.lanes[row], col)) return;
 
     Object.assign(p, { fromCol: p.col, fromRow: p.row, col, row, hop: 0 });
     if (row < state.furthest) {
@@ -112,7 +113,7 @@ export function createGame({ seed = 1, best = 0, onEvent = () => {} } = {}) {
     const text = rng.pick(HIT[asleep ? 'dogAsleep' : lane.kind] || ['Ouch.']);
     state.lives -= 1;
     if (state.lives <= 0) return end('Out of lives', text);
-    emit('toast', `${text} Back to LHC.`);
+    emit('toast', `${text} Back to ${placeName(state.level.start)}.`);
     state.player = newPlayer();
     state.queued = null;
     state.safe = SAFE_TIME;

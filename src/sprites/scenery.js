@@ -1,14 +1,15 @@
 import { circle, ellipse, box } from './shapes.js';
 import { COLS } from '../game/config.js';
+import { fitText, drawStart, drawLbs } from './places.js';
 
-// Lanes, trees, lamps and the two buildings. Ground functions draw in pixels
+// Lanes, trees, lamps and the mess. Ground functions draw in pixels
 // (T is one tile in pixels) so the signs' lettering stays crisp.
 
 const GROUND = {
-  grass: '#22432d',
-  road: '#353941',
-  track: '#6b5739',
-  path: '#4a4f48',
+  grass: '#233d3c',
+  road: '#2d3050',
+  track: '#5e4c3b',
+  path: '#3a3d5e',
 };
 
 export function drawGround(ctx, T, lanes, r, level) {
@@ -17,13 +18,14 @@ export function drawGround(ctx, T, lanes, r, level) {
   const W = COLS * T;
 
   if (lane.type === 'mess') return drawMess(ctx, T, level.bhawan);
-  if (lane.type === 'lhc') return drawLhc(ctx, T, y);
+  if (lane.type === 'start') return drawStart(ctx, T, level.start, r);
+  if (lane.type === 'ground') return drawLbs(ctx, T, r);
 
   ctx.fillStyle = GROUND[lane.type];
   ctx.fillRect(0, y, W, T);
 
   if (lane.type === 'grass') {
-    ctx.strokeStyle = '#30603f';
+    ctx.strokeStyle = '#2f5249';
     ctx.lineWidth = Math.max(1, T * 0.03);
     ctx.beginPath();
     for (const t of lane.tufts) {
@@ -37,25 +39,25 @@ export function drawGround(ctx, T, lanes, r, level) {
   } else if (lane.type === 'road') {
     const above = lanes[r - 1] && lanes[r - 1].type;
     const below = lanes[r + 1] && lanes[r + 1].type;
-    ctx.fillStyle = '#767b73';
+    ctx.fillStyle = '#6f7396';
     if (above !== 'road') ctx.fillRect(0, y, W, T * 0.07);
     if (below !== 'road') ctx.fillRect(0, y + T * 0.93, W, T * 0.07);
     if (above === 'road') {
-      ctx.fillStyle = 'rgba(217,212,195,0.55)';
+      ctx.fillStyle = 'rgba(163,182,251,0.5)';
       for (let x = T * 0.2; x < W; x += T * 0.8) ctx.fillRect(x, y - T * 0.02, T * 0.4, T * 0.04);
     }
   } else if (lane.type === 'track') {
     ctx.fillStyle = 'rgba(0,0,0,0.12)';
     ctx.fillRect(0, y + T * 0.28, W, T * 0.06);
     ctx.fillRect(0, y + T * 0.66, W, T * 0.06);
-    ctx.fillStyle = '#80694a';
+    ctx.fillStyle = '#73604c';
     for (const t of lane.tufts) {
       ctx.beginPath();
       ctx.arc(t.x * T, y + t.y * T, T * 0.03, 0, Math.PI * 2);
       ctx.fill();
     }
   } else if (lane.type === 'path') {
-    ctx.fillStyle = '#40453e';
+    ctx.fillStyle = '#33365a';
     for (let x = 0; x < W; x += T * 0.5) ctx.fillRect(x, y, 1, T);
     ctx.fillRect(0, y + T * 0.55, W, 1);
     ctx.fillStyle = '#8e4a35';
@@ -63,14 +65,6 @@ export function drawGround(ctx, T, lanes, r, level) {
     ctx.fillStyle = 'rgba(0,0,0,0.25)';
     for (let x = 0; x < W; x += T * 0.33) ctx.fillRect(x, y, 1, T * 0.1);
   }
-}
-
-function fitText(ctx, text, maxWidth, size, weight) {
-  let px = size;
-  do {
-    ctx.font = `${weight} ${px}px system-ui, -apple-system, "Segoe UI", sans-serif`;
-    px -= 1;
-  } while (ctx.measureText(text).width > maxWidth && px > 8);
 }
 
 function drawMess(ctx, T, bhawan) {
@@ -102,20 +96,6 @@ function drawMess(ctx, T, bhawan) {
   box(ctx, T * 3.93, T * 0.6, T * 1.14, T * 0.4, T * 0.08, '#ffcf7a');
   ctx.fillStyle = '#b9a58a';
   ctx.fillRect(0, T * 0.92, W, T * 0.08);
-}
-
-function drawLhc(ctx, T, y) {
-  const W = COLS * T;
-  ctx.fillStyle = '#7d8279';
-  ctx.fillRect(0, y, W, T);
-  ctx.fillStyle = 'rgba(0,0,0,0.12)';
-  for (let x = 0; x < W; x += T * 0.5) ctx.fillRect(x, y, 1, T);
-  ctx.fillRect(0, y + T * 0.5, W, 1);
-  ctx.fillStyle = '#5a5f57';
-  ctx.textAlign = 'left';
-  ctx.textBaseline = 'middle';
-  fitText(ctx, 'LHC', T * 1.6, Math.round(T * 0.46), 800);
-  ctx.fillText('LHC', T * 0.25, y + T * 0.52);
 }
 
 // Trees and lamps draw in tile units, with (0, 0) at the tile's top-left.

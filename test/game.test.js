@@ -49,7 +49,7 @@ test('reaching the mess scores and starts the next day', () => {
   assert.ok(events.includes('day'));
 });
 
-test('getting hit costs a life and sends you back to LHC', () => {
+test('getting hit costs a life and sends you back to the start', () => {
   const game = createGame({ seed: 5 });
   emptyBoard(game);
   game.state.level.lanes[ROWS - 2] = {
