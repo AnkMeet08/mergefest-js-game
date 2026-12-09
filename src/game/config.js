@@ -15,12 +15,17 @@ export const RUSH_GAP = 0.45; // forward steps this close together keep a rush g
 export const SNACKS = {
   odds: 0.45,
   samosa: { points: 50 },
-  chai: { seconds: 8 }, // winds the mess clock back
+  chai: { seconds: 4 }, // keeps the mess open a little longer
   life: { points: 100 }, // a spare life, or points when you have all three
 };
 
-// The clock runs from 9:10 pm to 9:30 pm, when the mess shuts.
-export const CLOCK = { open: 10, close: 30 };
+// Each day the mess shuts at a secret moment somewhere in this range, in
+// seconds from the first step. The player sees a stopwatch, never this.
+export const CLOSING = { min: 30, max: 40 };
+
+// Points for dinner. In the mess: `mess`, plus `perSecond` for every second
+// to spare. Too late for the mess: the canteen, for `canteen` points.
+export const DINNER = { mess: 100, perSecond: 5, canteen: 30 };
 
 // How hard a day is. Day 1 is gentle; it gets faster and busier from there.
 export function dayDifficulty(day) {
@@ -28,6 +33,5 @@ export function dayDifficulty(day) {
   return {
     speed: Math.min(2.2, 1 + 0.1 * d), // multiplies every hazard's speed
     gap: Math.max(1.6, 3.2 - 0.15 * d), // smallest empty stretch in a lane, in tiles
-    seconds: Math.max(45, 80 - 4 * d), // real seconds from 9:10 to 9:30
   };
 }

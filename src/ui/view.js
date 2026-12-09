@@ -1,4 +1,4 @@
-import { clockText } from '../game/game.js';
+import { timeText } from '../game/game.js';
 
 const CSS = `
 :host{--accent:#6435c9;--ink:rgba(0,0,0,.87);--mute:rgba(0,0,0,.6);--line:rgba(34,36,38,.15);--soft:#f9fafb;--red:#db2828;--radius:.28571429rem;display:block;color:var(--ink);font:15px/1.4285em Lato,"Helvetica Neue",Arial,Helvetica,sans-serif}
@@ -8,7 +8,8 @@ const CSS = `
 canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
 .chips{position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;gap:8px;pointer-events:none}
 .chip{display:inline-flex;align-items:center;gap:10px;padding:4px 12px;border-radius:999px;background:rgba(14,12,34,.72);color:#fff;font-weight:700;font-size:15px;line-height:1.6;white-space:nowrap}
-.chip.late{color:#ff8a80}
+.watch{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;margin-right:-4px}
+.chip .late{color:#ff8a80}
 .lives{display:flex;gap:4px}
 .lives i{width:11px;height:11px;border-radius:50%;background:rgba(255,255,255,.22)}
 .lives i.on{background:#fff;box-shadow:0 0 0 2px var(--accent)}
@@ -30,7 +31,7 @@ const HTML = `
 <div class="board">
   <canvas data-el="canvas" tabindex="0" role="img" aria-label="Campus at night: the start at the bottom, the mess at the top, and in between roads, dirt tracks, footpaths and LBS ground, with cycles, e-rickshaws, dogs, joggers and monkeys, and campus buildings in the way."></canvas>
   <div class="chips">
-    <span class="chip" data-el="clock" aria-label="Clock">9:10 pm</span>
+    <span class="chip"><svg class="watch" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="9" r="5.5"/><path d="M8 9V6M6.5 2h3M12 4.5l1-1"/></svg><span data-el="clock" role="timer" aria-label="Time">0:00</span></span>
     <span class="chip"><span class="lives" data-el="lives" role="img"></span><b class="score" data-el="score" aria-label="Score">0</b></span>
   </div>
   <p class="toast" data-el="toast" role="status" aria-live="polite"></p>
@@ -40,7 +41,7 @@ const HTML = `
 </div>
 `;
 
-// The DOM around the canvas: clock, lives and score on top of the board,
+// The DOM around the canvas: stopwatch, lives and score on top of the board,
 // messages, pause and game-over cards.
 export function createView(root) {
   root.innerHTML = `<style>${CSS}</style>${HTML}`;
@@ -57,12 +58,12 @@ export function createView(root) {
 
     hud(state) {
       const { level } = state;
-      const clock = clockText(state.clock, level.seconds);
-      const key = [clock, state.lives, state.score].join('|');
+      const clock = timeText(state.clock);
+      const key = [clock, state.lives, state.score, level.closed].join('|');
       if (key === lastHud) return;
       lastHud = key;
       $('clock').textContent = clock;
-      $('clock').classList.toggle('late', state.clock > level.seconds * 0.75);
+      $('clock').classList.toggle('late', level.closed);
       const lives = $('lives');
       lives.innerHTML = '<i></i><i></i><i></i>';
       [...lives.children].forEach((dot, i) => dot.classList.toggle('on', i < state.lives));

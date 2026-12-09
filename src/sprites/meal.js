@@ -14,8 +14,10 @@ const cap = (s) => s[0].toUpperCase() + s.slice(1);
 const ease = (k) => 1 - (1 - k) ** 2;
 
 // Where the seat and table are, in tiles: just below the mess door.
-export function dinnerSpot(cols) {
-  return { x: Math.floor(cols / 2) + 0.5, seatY: 1.08, tableY: 1.56 };
+// In the mess that is the mess door; after closing, the canteen counter.
+export function dinnerSpot(cols, place = 'mess') {
+  const mid = Math.floor(cols / 2);
+  return { x: place === 'canteen' ? mid + 3.5 : mid + 0.5, seatY: 1.08, tableY: 1.56 };
 }
 
 function inTiles(ctx, T, x, y, draw) {
@@ -49,11 +51,43 @@ function thali(ctx, eaten) {
   circle(ctx, 0.11 - roti * 0.4, 0.1 + roti * 0.3, 0.012, '#b5783f');
 }
 
+// Canteen dinner, centred on (0, 0): a steel bowl of Maggi and a kulhad of
+// chai. The Maggi goes as `eaten` goes from 0 to 1.
+function canteenPlate(ctx, eaten) {
+  const left = 1 - 0.8 * eaten;
+  circle(ctx, -0.05, 0, 0.22, '#9aa2ad');
+  circle(ctx, -0.05, 0, 0.19, '#dde1e6');
+  if (left > 0.05) {
+    circle(ctx, -0.05, 0, 0.16 * (0.4 + 0.6 * left), '#f2c94c');
+    ctx.strokeStyle = '#d9a52c';
+    ctx.lineWidth = 0.018;
+    ctx.lineCap = 'round';
+    for (let i = 0; i < 6; i++) {
+      const a = i * 1.1;
+      const r = 0.1 * left;
+      ctx.beginPath();
+      ctx.arc(-0.05 + Math.cos(a) * r * 0.5, Math.sin(a) * r * 0.5, r * 0.45, a, a + 2.2);
+      ctx.stroke();
+    }
+    circle(ctx, -0.09, -0.04, 0.018 * left, '#5aa64a');
+    circle(ctx, 0.0, 0.05, 0.018 * left, '#d6453b');
+  }
+  ctx.fillStyle = '#b5532e';
+  ctx.beginPath();
+  ctx.moveTo(0.22, -0.08);
+  ctx.lineTo(0.38, -0.08);
+  ctx.lineTo(0.35, 0.1);
+  ctx.lineTo(0.25, 0.1);
+  ctx.closePath();
+  ctx.fill();
+  ellipse(ctx, 0.3, -0.08, 0.08, 0.03, '#c98a52');
+}
+
 // The student, the table and the food. `el` is seconds since arriving,
 // `total` how long dinner lasts, `from` where the student stood ({x, y} in
 // tiles), `still` true when the visitor prefers reduced motion.
-export function drawDinner(ctx, T, cols, el, total, from, still) {
-  const spot = dinnerSpot(cols);
+export function drawDinner(ctx, T, cols, el, total, from, still, place = 'mess') {
+  const spot = dinnerSpot(cols, place);
   const walk = still ? 1 : ease(Math.min(1, el / WALK));
   const sx = from.x + (spot.x - from.x) * walk;
   const sy = from.y + (spot.seatY - from.y) * walk;
@@ -86,7 +120,8 @@ export function drawDinner(ctx, T, cols, el, total, from, still) {
     if (seated) {
       ctx.translate(0, 0.02);
       ctx.scale(1.25, 1.25);
-      thali(ctx, Math.min(1, eating * 1.1));
+      if (place === 'canteen') canteenPlate(ctx, Math.min(1, eating * 1.1));
+      else thali(ctx, Math.min(1, eating * 1.1));
     }
   });
   // A campus dog smells dinner, trots over and sits by the table, wagging.
@@ -175,16 +210,18 @@ export function drawDinner(ctx, T, cols, el, total, from, still) {
   });
 }
 
-function bubble(ctx, x, y, text, size) {
+function bubble(ctx, x0, y, text, size, edge) {
   ctx.font = `800 ${size}px ${FONT}`;
   const w = ctx.measureText(text).width + size * 1.1;
+  const x = Math.min(x0, edge - w - 6); // keep it on the board
   const h = size * 1.7;
   box(ctx, x, y - h, w, h, h / 2, '#fff');
   ctx.fillStyle = '#fff';
   ctx.beginPath();
-  ctx.moveTo(x + size * 0.5, y - 1);
-  ctx.lineTo(x + size * 0.1, y + size * 0.55);
-  ctx.lineTo(x + size * 1.1, y - 1);
+  const tail = Math.max(x, Math.min(x0, x + w - size * 1.4)); // points at the speaker
+  ctx.moveTo(tail + size * 0.5, y - 1);
+  ctx.lineTo(tail + size * 0.1, y + size * 0.55);
+  ctx.lineTo(tail + size * 1.1, y - 1);
   ctx.fill();
   ctx.fillStyle = 'rgba(0,0,0,0.87)';
   ctx.textAlign = 'left';
@@ -197,14 +234,14 @@ function bubble(ctx, x, y, text, size) {
 // they stay crisp.
 export function drawDinnerText(ctx, T, cols, el, meal, still) {
   if (el < WALK) return;
-  const spot = dinnerSpot(cols);
+  const spot = dinnerSpot(cols, meal.place);
   const size = Math.max(12, Math.min(22, T * 0.24));
   const k = el - WALK;
   ctx.save();
 
   const appear = still ? 1 : Math.min(1, k / 0.25);
   ctx.globalAlpha = appear;
-  bubble(ctx, (spot.x + 0.22) * T, (spot.seatY - 0.22) * T - (1 - appear) * 6, `${cap(meal.menu)}!`, size);
+  bubble(ctx, (spot.x + 0.22) * T, (spot.seatY - 0.22) * T - (1 - appear) * 6, meal.place === 'canteen' ? `${cap(meal.menu)} it is.` : `${cap(meal.menu)}!`, size, cols * T);
 
   ctx.lineWidth = size * 0.28;
   ctx.lineJoin = 'round';

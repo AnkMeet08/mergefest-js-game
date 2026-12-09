@@ -45,8 +45,9 @@ export const HIT = {
   ],
 };
 
+// Said the moment the mess shuts. The run goes on: the canteen is open.
 export const CLOSED = [
-  'It is 9:30 and the mess is shut. Maggi at Nescafe tonight.',
-  'The mess shut at 9:30. Night canteen it is.',
-  'The mess just closed. Swiggy will take 50 minutes to the bhawan gate.',
+  'The mess just shut. The canteen is still open. Keep going.',
+  'Mess doors closed. Canteen Maggi it is, if you get there.',
+  'Too late for the mess. The canteen next door is still frying.',
 ];

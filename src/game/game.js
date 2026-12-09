@@ -1,12 +1,17 @@
-import { COLS, ROWS, START, LIVES, HOP_TIME, SAFE_TIME, WIN_PAUSE, HURT_TIME, RUSH_GAP, SNACKS, CLOCK } from './config.js';
+import { COLS, ROWS, START, LIVES, HOP_TIME, SAFE_TIME, WIN_PAUSE, HURT_TIME, RUSH_GAP, SNACKS, DINNER } from './config.js';
 import { generateDay, advanceLanes, hitAt, isBlocked } from './level.js';
 import { createRng } from '../engine/rng.js';
 import { HIT, CLOSED } from '../data/messages.js';
+import { CANTEEN } from '../data/menus.js';
 import { placeName } from '../data/places.js';
 
 // The rules of the game, with no drawing and no DOM, so they can be tested.
 // Modes: ready (traffic runs, waiting for the first move), play, won (eating),
-// over (out of lives or out of time).
+// over (out of lives).
+//
+// `state.clock` is a stopwatch from the first step of the day. The mess
+// shuts at a secret moment (level.closesAt); after that the student can still
+// reach the bhawan, but eats at the canteen for fewer points.
 //
 // `state.fx` lists short-lived effects for the renderer (dust, floating
 // text, sparkles); the rules only add them and age them.
@@ -133,9 +138,8 @@ export function createGame({ seed = 1, best = 0, onEvent = () => {} } = {}) {
       state.score += SNACKS.samosa.points;
       text = `Samosa! +${SNACKS.samosa.points}`;
     } else if (kind === 'chai') {
-      state.clock = Math.max(0, state.clock - SNACKS.chai.seconds);
-      const minutes = Math.round(((CLOCK.close - CLOCK.open) * SNACKS.chai.seconds) / state.level.seconds);
-      text = `Chai! +${minutes} min`;
+      if (!state.level.closed) state.level.closesAt += SNACKS.chai.seconds;
+      text = state.level.closed ? 'Chai!' : 'Chai! More time';
     } else if (state.lives < LIVES) {
       state.lives += 1;
       text = '+1 life';
@@ -153,13 +157,26 @@ export function createGame({ seed = 1, best = 0, onEvent = () => {} } = {}) {
   }
 
   function arrive() {
-    const bonus = 100 + Math.round((state.level.seconds - state.clock) * 5);
+    const { level } = state;
+    const late = level.closed;
+    const bonus = late ? DINNER.canteen : DINNER.mess + Math.round((level.closesAt - state.clock) * DINNER.perSecond);
     state.score += bonus;
     state.mode = 'won';
     state.wait = WIN_PAUSE;
-    const { menu, bhawan } = state.level;
-    state.meal = { menu, bhawan, bonus };
+    state.meal = {
+      place: late ? 'canteen' : 'mess',
+      menu: late ? rng.pick(CANTEEN) : level.menu,
+      bhawan: level.bhawan,
+      bonus,
+      time: state.clock,
+    };
     emit('arrive', state.meal);
+  }
+
+  function closeMess() {
+    state.level.closed = true;
+    emit('toast', rng.pick(CLOSED));
+    emit('closed');
   }
 
   function nextDay() {
@@ -240,19 +257,14 @@ export function createGame({ seed = 1, best = 0, onEvent = () => {} } = {}) {
       return;
     }
     if (state.mode !== 'play') return;
+    state.clock += dt; // a knock-down costs time too
+    if (!state.level.closed && state.clock >= state.level.closesAt) closeMess();
     if (state.hurt > 0) {
       state.hurt -= dt;
       if (state.hurt <= 0) getUp();
       return;
     }
-
-    state.clock += dt;
     if (state.safe > 0) state.safe -= dt;
-    if (state.clock >= state.level.seconds) {
-      state.clock = state.level.seconds;
-      end('The mess is shut', rng.pick(CLOSED));
-      return;
-    }
     if (state.safe <= 0) {
       const lane = state.level.lanes[p.row];
       const thing = hitAt(lane, p.col);
@@ -267,9 +279,8 @@ function newPlayer() {
   return { col: START.col, row: START.row, fromCol: START.col, fromRow: START.row, hop: 1, face: 0 };
 }
 
-// "9:10 pm" up to "9:30 pm".
-export function clockText(clock, seconds) {
-  const span = CLOCK.close - CLOCK.open;
-  const minutes = Math.min(CLOCK.close, CLOCK.open + Math.floor((span * clock) / seconds));
-  return `9:${String(minutes).padStart(2, '0')} pm`;
+// The stopwatch: "0:07", "1:02".
+export function timeText(seconds) {
+  const s = Math.floor(seconds);
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 }

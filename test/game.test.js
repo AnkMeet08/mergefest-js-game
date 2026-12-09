@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createGame, clockText } from '../src/game/game.js';
-import { ROWS, LIVES, START, WIN_PAUSE } from '../src/game/config.js';
+import { createGame, timeText } from '../src/game/game.js';
+import { ROWS, LIVES, START, WIN_PAUSE, CLOSING, DINNER } from '../src/game/config.js';
 
 // Clears the board so a test can place exactly what it needs.
 function emptyBoard(game) {
@@ -112,14 +112,53 @@ test('running out of lives ends the run', () => {
   assert.equal(over.title, 'Out of lives');
 });
 
-test('the mess shuts at 9:30', () => {
-  const game = createGame({ seed: 5 });
+test('the mess shuts at a secret moment, but the run goes on', () => {
+  const events = [];
+  const game = createGame({ seed: 5, onEvent: (type) => events.push(type) });
   emptyBoard(game);
+  const { closesAt } = game.state.level;
+  assert.ok(closesAt >= CLOSING.min && closesAt <= CLOSING.max);
   game.start();
-  assert.equal(clockText(0, game.state.level.seconds), '9:10 pm');
-  run(game, game.state.level.seconds + 0.1);
-  assert.equal(game.state.mode, 'over');
-  assert.equal(clockText(game.state.clock, game.state.level.seconds), '9:30 pm');
+  run(game, closesAt - 0.5);
+  assert.equal(game.state.level.closed, false);
+  run(game, 1);
+  assert.equal(game.state.level.closed, true);
+  assert.ok(events.includes('closed'));
+  assert.equal(game.state.mode, 'play');
+});
+
+test('the stopwatch reads minutes and seconds', () => {
+  assert.equal(timeText(0), '0:00');
+  assert.equal(timeText(7.9), '0:07');
+  assert.equal(timeText(62), '1:02');
+});
+
+function walkToTheTop(game) {
+  for (const lane of game.state.level.lanes) if (lane.blocks) lane.blocks = [];
+  for (let i = 0; i < ROWS - 1; i++) {
+    game.move(0, -1);
+    run(game, 0.15);
+  }
+}
+
+test('in time, dinner is in the mess; too late, it is the canteen', () => {
+  const early = createGame({ seed: 5 });
+  emptyBoard(early);
+  walkToTheTop(early);
+  assert.equal(early.state.meal.place, 'mess');
+  assert.ok(early.state.meal.bonus > DINNER.mess);
+
+  const late = createGame({ seed: 5 });
+  emptyBoard(late);
+  late.start();
+  run(late, CLOSING.max + 1);
+  walkToTheTop(late);
+  assert.equal(late.state.mode, 'won');
+  assert.equal(late.state.meal.place, 'canteen');
+  assert.equal(late.state.meal.bonus, DINNER.canteen);
+  run(late, WIN_PAUSE + 0.2);
+  assert.equal(late.state.day, 2, 'the canteen still counts: on to the next day');
+  assert.equal(late.state.level.closed, false);
 });
 
 test('pausing stops the clock', () => {
@@ -134,11 +173,16 @@ test('pausing stops the clock', () => {
 });
 
 test('a high score carries over', () => {
-  const game = createGame({ seed: 5, best: 500 });
+  let best = null;
+  const game = createGame({ seed: 5, best: 500, onEvent: (type, data) => type === 'over' && (best = data.best) });
   emptyBoard(game);
-  game.start();
-  run(game, game.state.level.seconds + 1);
-  assert.equal(game.state.best, 500);
+  game.state.level.lanes[ROWS - 2] = { type: 'path', kind: 'monkey', dir: 1, speed: 0, ents: [{ x: START.col, len: 1, phase: 0, look: 0 }], tufts: [] };
+  for (let i = 0; i < LIVES; i++) {
+    game.move(0, -1);
+    run(game, 2.5);
+  }
+  assert.equal(game.state.mode, 'over');
+  assert.equal(best, 500);
 });
 
 function snackGame(kind) {
@@ -155,13 +199,11 @@ test('a samosa is worth points, and is eaten once', () => {
   assert.equal(game.state.level.lanes[ROWS - 2].snacks.length, 0);
 });
 
-test('chai winds the mess clock back', () => {
+test('chai keeps the mess open a little longer', () => {
   const game = snackGame('chai');
-  game.start();
-  run(game, 10);
-  const before = game.state.clock;
+  const before = game.state.level.closesAt;
   game.move(0, -1);
-  assert.ok(game.state.clock < before - 7);
+  assert.ok(game.state.level.closesAt > before + 3);
 });
 
 test('a spare life comes back after a hit, but never past three', () => {

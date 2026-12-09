@@ -18,7 +18,7 @@ export function drawGround(ctx, T, lanes, r, level) {
   const y = r * T;
   const W = COLS * T;
 
-  if (lane.type === 'mess') return drawMess(ctx, T, level.bhawan);
+  if (lane.type === 'mess') return drawMess(ctx, T, level);
   if (lane.type === 'start') return drawStart(ctx, T, level.start, r);
   if (lane.type === 'ground') return drawLbs(ctx, T, r);
   if (lane.type === 'field') return drawField(ctx, T, r);
@@ -72,7 +72,11 @@ export function drawGround(ctx, T, lanes, r, level) {
   }
 }
 
-function drawMess(ctx, T, bhawan) {
+// The bhawan at the top of the map: the mess in the middle and its canteen
+// to the right. Once the mess shuts (level.closed) its door goes dark and a
+// CLOSED board goes up; the canteen stays lit.
+function drawMess(ctx, T, level) {
+  const { bhawan, closed } = level;
   const W = COLS * T;
   ctx.fillStyle = '#93402e';
   ctx.fillRect(0, 0, W, T);
@@ -81,11 +85,12 @@ function drawMess(ctx, T, bhawan) {
   ctx.fillStyle = '#6b2c20';
   ctx.fillRect(0, 0, W, T * 0.1);
 
-  const mid = Math.floor(COLS / 2); // the door and sign take the middle three tiles
+  const mid = Math.floor(COLS / 2); // the mess door and sign take the middle three tiles
+  const shop = mid + 2; // the canteen takes the three tiles after that
   const windows = [];
-  for (let c = 0; c < COLS; c++) if (Math.abs(c - mid) > 1) windows.push(c);
+  for (let c = 0; c < COLS; c++) if (Math.abs(c - mid) > 1 && (c < shop || c > shop + 2)) windows.push(c);
   windows.forEach((c, i) => {
-    const lit = (i + bhawan.length) % 3 !== 0;
+    const lit = (i + bhawan.length) % 3 !== 0 && !(closed && c < mid && i % 2 === 0);
     box(ctx, c * T + T * 0.22, T * 0.26, T * 0.56, T * 0.42, T * 0.06, '#4a1f16');
     box(ctx, c * T + T * 0.27, T * 0.31, T * 0.46, T * 0.32, T * 0.04, lit ? '#ffd98a' : '#2a2430');
     ctx.fillStyle = '#4a1f16';
@@ -101,7 +106,41 @@ function drawMess(ctx, T, bhawan) {
   ctx.fillText(sign, T * (mid + 0.5), T * 0.31);
 
   box(ctx, T * (mid - 0.15), T * 0.54, T * 1.3, T * 0.46, T * 0.1, '#4a1f16');
-  box(ctx, T * (mid - 0.07), T * 0.6, T * 1.14, T * 0.4, T * 0.08, '#ffcf7a');
+  box(ctx, T * (mid - 0.07), T * 0.6, T * 1.14, T * 0.4, T * 0.08, closed ? '#2a2026' : '#ffcf7a');
+  if (closed) {
+    ctx.save();
+    ctx.translate(T * (mid + 0.5), T * 0.78);
+    ctx.rotate(-0.06);
+    box(ctx, -T * 0.42, -T * 0.11, T * 0.84, T * 0.22, T * 0.04, '#d64545');
+    ctx.fillStyle = '#fff';
+    fitText(ctx, 'CLOSED', T * 0.74, Math.round(T * 0.16), 900);
+    ctx.fillText('CLOSED', 0, T * 0.01);
+    ctx.restore();
+  }
+
+  // The canteen: a lit counter under a striped awning.
+  const x0 = shop * T + T * 0.1;
+  const w = T * 2.8;
+  box(ctx, x0, T * 0.34, w, T * 0.6, T * 0.06, '#3a1a12');
+  box(ctx, x0 + T * 0.08, T * 0.42, w - T * 0.16, T * 0.42, T * 0.04, '#ffd27a');
+  for (let i = 0; i < 4; i++) box(ctx, x0 + T * (0.25 + i * 0.62), T * 0.5, T * 0.3, T * 0.22, T * 0.04, ['#e8b23a', '#c98a52', '#f4ecd8', '#8f3a22'][i]);
+  box(ctx, x0, T * 0.8, w, T * 0.12, T * 0.03, '#6b4630');
+  const stripes = 7;
+  for (let i = 0; i < stripes; i++) {
+    ctx.fillStyle = i % 2 ? '#f4efe4' : '#2fa36b';
+    ctx.beginPath();
+    const sx = x0 + (w * i) / stripes;
+    ctx.moveTo(sx, T * 0.14);
+    ctx.lineTo(sx + w / stripes, T * 0.14);
+    ctx.lineTo(sx + w / stripes, T * 0.34);
+    ctx.arc(sx + w / stripes / 2, T * 0.34, w / stripes / 2, 0, Math.PI);
+    ctx.fill();
+  }
+  box(ctx, x0 + w / 2 - T * 0.7, T * 0.02, T * 1.4, T * 0.2, T * 0.05, '#fff');
+  ctx.fillStyle = '#1f6b47';
+  fitText(ctx, 'CANTEEN', T * 1.3, Math.round(T * 0.15), 900);
+  ctx.fillText('CANTEEN', x0 + w / 2, T * 0.125);
+
   ctx.fillStyle = '#b9a58a';
   ctx.fillRect(0, T * 0.92, W, T * 0.08);
 }

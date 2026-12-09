@@ -2,16 +2,17 @@
 
 **Play it: https://bhavi-1266.github.io/mergefest-js-game/**
 
-A tiny campus game for Channel i's 404 page. You're lost on campus, it's 9:10 pm, and the mess shuts at 9:30. Walk the real way from the LHC to your bhawan mess: past the APJ and Gargi blocks, MGCL, the main road, the Main Building (James Thomason Building) and LBS ground. Don't get run over by a cycle, an e-rickshaw, the campus e-buggy or a prof on a scooter, don't walk into the joggers at LBS, don't wake the dogs, and don't lose your ID card to a monkey.
+A tiny campus game for Channel i's 404 page. You're lost on campus and the mess is about to shut. Nobody knows exactly when: somewhere between 30 and 40 seconds after you start, and the stopwatch on the board won't tell you. Walk the real way from the LHC to your bhawan mess: past the APJ and Gargi blocks, MGCL, the main road, the Main Building (James Thomason Building) and LBS ground. Don't get run over by a cycle, an e-rickshaw, the campus e-buggy or a prof on a scooter, don't walk into the joggers at LBS, don't wake the dogs, and don't lose your ID card to a monkey.
 
 - The map is a long, wide stretch of campus and the camera follows you up it. The route itself is in `src/data/route.js`.
 - Looks like Channel i: Lato, Semantic UI greys, and the visitor's own Channel i theme colour.
 - Plain JavaScript and canvas, no libraries. The whole game is about 16 KB gzipped.
 - Works with a keyboard, a mouse, or a phone (swipe or tap the board).
-- Pick up snacks on the way: a samosa for points, chai to win back a couple of minutes, and now and then a spare life.
+- Pick up snacks on the way: a samosa for points, chai to keep the mess open a few seconds longer, and now and then a spare life.
 - Keep stepping forward without stopping to build a rush: double points after four quick steps, triple after eight.
 - Reach the mess and your student sits down at a table outside the door and eats a thali of that night's menu, right on the board (a campus dog comes to watch), before the next day starts.
-- Every day is a different bhawan's mess, with faster traffic and less time.
+- Make it before the mess shuts and you eat in the mess, with bonus points for every second to spare. Too late and the mess door says CLOSED, so you eat Maggi at the canteen next door for fewer points. Either way, the next day starts.
+- Every day is a different bhawan's mess, with faster traffic.
 - Everything is drawn in code. There are no image or sound files.
 
 ## Play it locally
@@ -68,11 +69,11 @@ src/
     config.js     board size, lives, timings and how each day gets harder
     kinds.js      everything that moves: speed, length, which lane, first day
     level.js      builds each day's lanes and moves things along them
-    game.js       the rules: moving, getting hit, the clock, scoring
+    game.js       the rules: moving, getting hit, the stopwatch, closing time, scoring
   sprites/        one file per thing on the board, drawn in code;
                   places.js has the landmarks and LBS ground
   data/           the campus route, bhawans, mess menus, places and messages
-  ui/view.js      clock, lives and score on the board, messages, pause and game-over cards
+  ui/view.js      stopwatch, lives and score on the board, messages, pause and game-over cards
   ui/theme.js     Channel i theme colours
 test/             tests for the rules and the level builder
 ```

@@ -1,4 +1,4 @@
-// What's for dinner when you make it in time.
+// What's for dinner when you make it to the mess in time.
 export const MENUS = [
   'rajma chawal',
   'paneer butter masala',
@@ -13,3 +13,6 @@ export const MENUS = [
   'gulab jamun',
   'kheer',
 ];
+
+// What the canteen has once the mess has shut.
+export const CANTEEN = ['Maggi', 'bread omelette', 'cheese Maggi', 'aloo paratha and chai', 'cold coffee and a sandwich'];

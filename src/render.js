@@ -96,7 +96,7 @@ export function createRenderer(canvas) {
     const dinner = state.mode === 'won' && state.meal;
     const eaten = WIN_PAUSE - state.wait;
     if (dinner) {
-      drawDinner(ctx, T, COLS, eaten, WIN_PAUSE, { x: px, y: py }, still);
+      drawDinner(ctx, T, COLS, eaten, WIN_PAUSE, { x: px, y: py }, still, state.meal.place);
     } else {
       if (state.hurtAt !== knock.at) {
         knock.at = state.hurtAt;
@@ -122,7 +122,11 @@ export function createRenderer(canvas) {
     for (const r of visible) {
       const lane = lanes[r];
       const y = (r + 0.5) * T;
-      if (lane.type === 'mess') glow(ctx, (COLS / 2) * T, 0.8 * T, 1.8 * T, 'rgba(255,180,90,0.24)');
+      if (lane.type === 'mess') {
+        const mid = Math.floor(COLS / 2);
+        if (!state.level.closed) glow(ctx, (mid + 0.5) * T, 0.8 * T, 1.8 * T, 'rgba(255,180,90,0.24)');
+        glow(ctx, (mid + 3.5) * T, 0.7 * T, 1.9 * T, 'rgba(255,200,110,0.22)');
+      }
       if (lane.lamps) {
         glow(ctx, 0.2 * T, y, 1.3 * T, LAMP);
         glow(ctx, (COLS - 0.2) * T, y, 1.3 * T, LAMP);
@@ -146,7 +150,7 @@ export function createRenderer(canvas) {
       for (const s of lanes[r].snacks || []) glow(ctx, (s.col + 0.5) * T, (r + 0.5) * T, 0.6 * T, 'rgba(255,220,140,0.2)');
     }
     if (dinner) {
-      const spot = dinnerSpot(COLS);
+      const spot = dinnerSpot(COLS, state.meal.place);
       glow(ctx, spot.x * T, spot.tableY * T, 1.5 * T, 'rgba(255,190,110,0.16)');
     }
     ctx.globalCompositeOperation = 'source-over';
