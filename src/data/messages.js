@@ -2,6 +2,7 @@
 export const HIT = {
   cycle: ['A cycle got you. Nobody rang the bell.', 'A cycle at full speed, rider on a call.'],
   rickshaw: ['Flattened by an e-rickshaw.', 'The e-rickshaw was full anyway.'],
+  buggy: ['The campus e-buggy. Long, slow, and you still walked into it.', 'Run over by the e-buggy. It was full of visitors.'],
   scooter: ['A prof on a scooter. He did not stop.', 'A prof on a scooter. Attendance marked, you are not.'],
   dog: ['The dogs were chasing a cycle. You were in the way.', 'A dog pack on patrol. You lost.'],
   dogAsleep: ['You stepped on a sleeping dog. Bad idea.', 'Never wake a sleeping dog.'],

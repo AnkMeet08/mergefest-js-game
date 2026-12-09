@@ -4,6 +4,7 @@ import { drawScooter } from './scooter.js';
 import { drawDog } from './dog.js';
 import { drawMonkey } from './monkey.js';
 import { drawJogger } from './jogger.js';
+import { drawBuggy } from './buggy.js';
 
 // One drawing function per kind in src/game/kinds.js.
 export const SPRITES = {
@@ -13,6 +14,7 @@ export const SPRITES = {
   dog: drawDog,
   monkey: drawMonkey,
   jogger: drawJogger,
+  buggy: drawBuggy,
 };
 
 export { drawStudent } from './student.js';
