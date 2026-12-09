@@ -5,7 +5,8 @@ A tiny campus game for Channel i's 404 page. You're lost on campus, it's 9:10 pm
 - The map is a long, wide stretch of campus and the camera follows you up it. The route itself is in `src/data/route.js`.
 - Looks like Channel i: Lato, Semantic UI greys, and the visitor's own Channel i theme colour.
 - Plain JavaScript and canvas, no libraries. The whole game is about 13 KB gzipped.
-- Works with a keyboard, a mouse, or a phone (swipe, tap or the on-screen buttons).
+- Works with a keyboard, a mouse, or a phone (swipe or tap the board).
+- Reach the mess and you sit down to a thali of that night's menu before the next day starts.
 - Every day is a different bhawan's mess, with faster traffic and less time.
 - Everything is drawn in code. There are no image or sound files.
 
@@ -67,7 +68,7 @@ src/
   sprites/        one file per thing on the board, drawn in code;
                   places.js has the landmarks and LBS ground
   data/           the campus route, bhawans, mess menus, places and messages
-  ui/view.js      scores, messages, pause and game-over cards, d-pad
+  ui/view.js      clock, lives and score on the board, messages, pause and game-over cards
   ui/theme.js     Channel i theme colours
 test/             tests for the rules and the level builder
 ```

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createGame, clockText } from '../src/game/game.js';
-import { ROWS, LIVES, START } from '../src/game/config.js';
+import { ROWS, LIVES, START, WIN_PAUSE } from '../src/game/config.js';
 
 // Clears the board so a test can place exactly what it needs.
 function emptyBoard(game) {
@@ -43,7 +43,9 @@ test('reaching the mess scores and starts the next day', () => {
   }
   assert.equal(game.state.mode, 'won');
   assert.ok(game.state.score >= 10 * (ROWS - 1) + 100);
-  run(game, 3);
+  assert.ok(events.includes('arrive'));
+  assert.equal(game.state.meal.bhawan, game.state.level.bhawan);
+  run(game, WIN_PAUSE + 0.2);
   assert.equal(game.state.day, 2);
   assert.equal(game.state.mode, 'play');
   assert.equal(game.state.player.row, ROWS - 1);

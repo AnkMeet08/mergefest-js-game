@@ -1,5 +1,6 @@
-import { COLS, ROWS } from './game/config.js';
+import { COLS, ROWS, WIN_PAUSE } from './game/config.js';
 import { isBlocked } from './game/level.js';
+import { drawMeal } from './sprites/meal.js';
 import { SPRITES, drawStudent, drawGround, drawTree, drawLamp, drawLandmark, glow } from './sprites/index.js';
 
 const LAMP = 'rgba(255,196,110,0.22)';
@@ -22,6 +23,7 @@ export function createRenderer(canvas) {
   const ctx = canvas.getContext('2d');
   let size = { width: 0, height: 0, dpr: 1 };
   const cam = { x: 0, y: 0, level: null };
+  const still = Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
   // Runs `draw` with tile units: (0, 0) at (x, y) tiles, one tile = 1.
   function inTiles(T, x, y, flip, draw) {
@@ -121,6 +123,12 @@ export function createRenderer(canvas) {
     v.addColorStop(1, 'rgba(18,14,44,0.45)');
     ctx.fillStyle = v;
     ctx.fillRect(0, 0, W, H);
+
+    if (state.mode === 'won' && state.meal) {
+      const eaten = WIN_PAUSE - state.wait;
+      const accent = getComputedStyle(canvas).getPropertyValue('--accent').trim() || '#6435c9';
+      drawMeal(ctx, W, H, state.meal, eaten / WIN_PAUSE, eaten, still, accent);
+    }
   }
 
   return {

@@ -7,7 +7,7 @@ export const START = { col: Math.floor(COLS / 2), row: ROWS - 1 };
 export const LIVES = 3;
 export const HOP_TIME = 0.11; // seconds for one step
 export const SAFE_TIME = 1.2; // seconds of safety after being sent back to the start
-export const WIN_PAUSE = 2.2; // seconds to enjoy dinner before the next day
+export const WIN_PAUSE = 3.4; // seconds of dinner before the next day
 
 // The clock runs from 9:10 pm to 9:30 pm, when the mess shuts.
 export const CLOCK = { open: 10, close: 30 };

@@ -44,6 +44,8 @@ class CrossToTheMess extends HTMLElement {
         if (type === 'start') {
           view.hideToast();
           view.hideOverlay();
+        } else if (type === 'arrive') {
+          view.hideToast();
         } else if (type === 'toast') {
           view.toast(data);
         } else if (type === 'pause') {
@@ -53,7 +55,7 @@ class CrossToTheMess extends HTMLElement {
           view.canvas.focus();
         } else if (type === 'over') {
           saveBest(data.best);
-          view.showOverlay(data.title, data.text, 'Run again');
+          view.showOverlay(data.title, `${data.text} Best: ${data.best}.`, 'Run again');
         }
       },
     });
@@ -66,7 +68,6 @@ class CrossToTheMess extends HTMLElement {
 
     const unbind = bindInput({
       surface: view.canvas,
-      buttons: view.pad,
       onMove: (dc, dr) => game.move(dc, dr),
       onPause: () => (game.state.paused ? game.resume() : game.pause()),
     });

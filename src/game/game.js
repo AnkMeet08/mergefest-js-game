@@ -23,6 +23,7 @@ export function createGame({ seed = 1, best = 0, onEvent = () => {} } = {}) {
     wait: 0,
     furthest: START.row,
     queued: null,
+    meal: null,
   };
   const emit = (type, data) => onEvent(type, data);
 
@@ -93,7 +94,8 @@ export function createGame({ seed = 1, best = 0, onEvent = () => {} } = {}) {
     state.mode = 'won';
     state.wait = WIN_PAUSE;
     const { menu, bhawan } = state.level;
-    emit('toast', `Made it! ${menu[0].toUpperCase()}${menu.slice(1)} at ${bhawan} Bhawan, +${bonus} points.`);
+    state.meal = { menu, bhawan, bonus };
+    emit('arrive', state.meal);
   }
 
   function nextDay() {

@@ -26,7 +26,8 @@ Thanks for helping people get to the mess on time. This repo is part of MergeFes
 | Change how hard a day is | `dayDifficulty` in `src/game/config.js` |
 | Change how lanes are built | `src/game/level.js` |
 | Change scoring, lives or the clock | `src/game/game.js` |
-| Change the scores bar, messages or buttons | `src/ui/view.js` |
+| Change the clock, lives and score, or the messages | `src/ui/view.js` |
+| Change the dinner scene at the mess | `src/sprites/meal.js` |
 
 ## Opening a pull request
 
