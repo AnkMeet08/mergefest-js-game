@@ -1,4 +1,4 @@
-import { COLS, ROWS, START, SNACKS, CLOSING, dayDifficulty } from './config.js';
+import { COLS, ROWS, START, SNACKS, CLOSES_IN, dayDifficulty } from './config.js';
 import { KINDS } from './kinds.js';
 import { BHAWANS } from '../data/bhawans.js';
 import { MENUS } from '../data/menus.js';
@@ -60,7 +60,7 @@ export function generateDay(day, seed) {
     seed: s,
     bhawan: BHAWANS[(day - 1 + (s % BHAWANS.length)) % BHAWANS.length],
     menu: rng.pick(MENUS),
-    closesAt: rng.range(CLOSING.min, CLOSING.max), // secret: when the mess shuts
+    closesAt: CLOSES_IN, // when the mess shuts; chai pushes it back
     closed: false,
     start: 'lhc',
     lanes,

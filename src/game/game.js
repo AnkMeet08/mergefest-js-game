@@ -10,7 +10,7 @@ import { placeName } from '../data/places.js';
 // over (out of lives).
 //
 // `state.clock` is a stopwatch from the first step of the day. The mess
-// shuts at a secret moment (level.closesAt); after that the student can still
+// shuts when it reaches level.closesAt; after that the student can still
 // reach the bhawan, but eats at the canteen for fewer points.
 //
 // `state.fx` lists short-lived effects for the renderer (dust, floating

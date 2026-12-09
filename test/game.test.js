@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createGame, timeText } from '../src/game/game.js';
-import { ROWS, LIVES, START, WIN_PAUSE, CLOSING, DINNER } from '../src/game/config.js';
+import { ROWS, LIVES, START, WIN_PAUSE, CLOSES_IN, DINNER } from '../src/game/config.js';
 
 // Clears the board so a test can place exactly what it needs.
 function emptyBoard(game) {
@@ -112,12 +112,12 @@ test('running out of lives ends the run', () => {
   assert.equal(over.title, 'Out of lives');
 });
 
-test('the mess shuts at a secret moment, but the run goes on', () => {
+test('the mess shuts after its countdown, but the run goes on', () => {
   const events = [];
   const game = createGame({ seed: 5, onEvent: (type) => events.push(type) });
   emptyBoard(game);
   const { closesAt } = game.state.level;
-  assert.ok(closesAt >= CLOSING.min && closesAt <= CLOSING.max);
+  assert.equal(closesAt, CLOSES_IN);
   game.start();
   run(game, closesAt - 0.5);
   assert.equal(game.state.level.closed, false);
@@ -151,7 +151,7 @@ test('in time, dinner is in the mess; too late, it is the canteen', () => {
   const late = createGame({ seed: 5 });
   emptyBoard(late);
   late.start();
-  run(late, CLOSING.max + 1);
+  run(late, CLOSES_IN + 1);
   walkToTheTop(late);
   assert.equal(late.state.mode, 'won');
   assert.equal(late.state.meal.place, 'canteen');

@@ -2,7 +2,7 @@
 
 **Play it: https://bhavi-1266.github.io/mergefest-js-game/**
 
-A tiny campus game for Channel i's 404 page. You're lost on campus and the mess is about to shut. Nobody knows exactly when: somewhere between 30 and 40 seconds after you start, and the stopwatch on the board won't tell you. Walk the real way from the LHC to your bhawan mess: past the APJ and Gargi blocks, MGCL, the main road, the Main Building (James Thomason Building) and LBS ground. Don't get run over by a cycle, an e-rickshaw, the campus e-buggy or a prof on a scooter, don't walk into the joggers at LBS, don't wake the dogs, and don't lose your ID card to a monkey.
+A tiny campus game for Channel i's 404 page. You're lost on campus and the mess shuts 15 seconds after you start; the board counts it down ("Mess closes in 12s"). Walk the real way from the LHC to your bhawan mess: past the APJ and Gargi blocks, MGCL, the main road, the Main Building (James Thomason Building) and LBS ground. Don't get run over by a cycle, an e-rickshaw, the campus e-buggy or a prof on a scooter, don't walk into the joggers at LBS, don't wake the dogs, and don't lose your ID card to a monkey.
 
 - The map is a long, wide stretch of campus and the camera follows you up it. The route itself is in `src/data/route.js`.
 - Looks like Channel i: Lato, Semantic UI greys, and the visitor's own Channel i theme colour.

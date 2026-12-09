@@ -6,14 +6,18 @@ const CSS = `
 .board{position:relative;height:var(--board-height,clamp(360px,calc(100svh - 260px),900px));border-radius:var(--radius);overflow:hidden;background:#233d3c;box-shadow:0 0 0 1px var(--line),0 2px 4px 0 rgba(34,36,38,.12),0 2px 10px 0 rgba(34,36,38,.15)}
 .board:focus-within{box-shadow:0 0 0 2px var(--accent),0 2px 10px 0 rgba(34,36,38,.15)}
 canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
-.chips{position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;gap:8px;pointer-events:none}
+.chips{position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;pointer-events:none}
+.side{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.closing.soon{background:rgba(214,69,69,.9);animation:beat 1s ease-in-out infinite}
+.closing.shut{background:rgba(214,69,69,.9)}
+@keyframes beat{50%{transform:scale(1.06)}}
 .chip{display:inline-flex;align-items:center;gap:10px;padding:4px 12px;border-radius:999px;background:rgba(14,12,34,.72);color:#fff;font-weight:700;font-size:15px;line-height:1.6;white-space:nowrap}
 .watch{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;margin-right:-4px}
 .chip .late{color:#ff8a80}
 .lives{display:flex;gap:4px}
 .lives i{width:11px;height:11px;border-radius:50%;background:rgba(255,255,255,.22)}
 .lives i.on{background:#fff;box-shadow:0 0 0 2px var(--accent)}
-.toast{position:absolute;left:50%;top:52px;width:max-content;max-width:calc(100% - 24px);margin:0;padding:.7em 1em;border-radius:var(--radius);background:#fff;color:var(--ink);box-shadow:0 0 0 1px var(--line),0 2px 10px rgba(0,0,0,.25);font-size:14px;text-align:center;pointer-events:none;opacity:0;transform:translate(-50%,-6px);transition:opacity .2s,transform .2s}
+.toast{position:absolute;left:50%;top:96px;width:max-content;max-width:calc(100% - 24px);margin:0;padding:.7em 1em;border-radius:var(--radius);background:#fff;color:var(--ink);box-shadow:0 0 0 1px var(--line),0 2px 10px rgba(0,0,0,.25);font-size:14px;text-align:center;pointer-events:none;opacity:0;transform:translate(-50%,-6px);transition:opacity .2s,transform .2s}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 .overlay{position:absolute;inset:0;display:grid;place-items:center;padding:16px;background:rgba(0,0,0,.55)}
 .overlay[hidden]{display:none}
@@ -24,7 +28,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 .btn:hover{filter:brightness(.92)}
 .btn[hidden]{display:none}
 :focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-@media (prefers-reduced-motion:reduce){.toast{transition:none}}
+@media (prefers-reduced-motion:reduce){.toast{transition:none}.closing.soon{animation:none}}
 `;
 
 const HTML = `
@@ -32,7 +36,10 @@ const HTML = `
   <canvas data-el="canvas" tabindex="0" role="img" aria-label="Campus at night: the start at the bottom, the mess at the top, and in between roads, dirt tracks, footpaths and LBS ground, with cycles, e-rickshaws, dogs, joggers and monkeys, and campus buildings in the way."></canvas>
   <div class="chips">
     <span class="chip"><svg class="watch" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="9" r="5.5"/><path d="M8 9V6M6.5 2h3M12 4.5l1-1"/></svg><span data-el="clock" role="timer" aria-label="Time">0:00</span></span>
-    <span class="chip"><span class="lives" data-el="lives" role="img"></span><b class="score" data-el="score" aria-label="Score">0</b></span>
+    <div class="side">
+      <span class="chip"><span class="lives" data-el="lives" role="img"></span><b class="score" data-el="score" aria-label="Score">0</b></span>
+      <span class="chip closing" data-el="closing" role="timer">Mess closes in 15s</span>
+    </div>
   </div>
   <p class="toast" data-el="toast" role="status" aria-live="polite"></p>
   <div class="overlay" data-el="overlay" hidden>
@@ -59,11 +66,16 @@ export function createView(root) {
     hud(state) {
       const { level } = state;
       const clock = timeText(state.clock);
-      const key = [clock, state.lives, state.score, level.closed].join('|');
+      const left = Math.max(0, Math.ceil(level.closesAt - state.clock));
+      const key = [clock, state.lives, state.score, level.closed, left].join('|');
       if (key === lastHud) return;
       lastHud = key;
       $('clock').textContent = clock;
       $('clock').classList.toggle('late', level.closed);
+      const closing = $('closing');
+      closing.textContent = level.closed ? 'Mess closed: canteen' : `Mess closes in ${left}s`;
+      closing.classList.toggle('soon', !level.closed && left <= 5);
+      closing.classList.toggle('shut', level.closed);
       const lives = $('lives');
       lives.innerHTML = '<i></i><i></i><i></i>';
       [...lives.children].forEach((dot, i) => dot.classList.toggle('on', i < state.lives));

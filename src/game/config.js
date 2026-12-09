@@ -19,9 +19,9 @@ export const SNACKS = {
   life: { points: 100 }, // a spare life, or points when you have all three
 };
 
-// Each day the mess shuts at a secret moment somewhere in this range, in
-// seconds from the first step. The player sees a stopwatch, never this.
-export const CLOSING = { min: 30, max: 40 };
+// The mess shuts this many seconds after the first step of the day. The
+// board counts it down: "Mess closes in 12s".
+export const CLOSES_IN = 15;
 
 // Points for dinner. In the mess: `mess`, plus `perSecond` for every second
 // to spare. Too late for the mess: the canteen, for `canteen` points.
