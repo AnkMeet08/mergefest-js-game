@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Page not found</title>
+<style>
+:root{color-scheme:dark;--bg:#0f1f18;--panel:#17291f;--ink:#f4efe4;--mute:#b4bead;--line:rgba(244,239,228,.14);--lamp:#ffd166}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(18px,3vw,36px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1040px;margin-inline:auto}
+h1,h2,h3{line-height:1.05;letter-spacing:-.01em;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,4.6vw,48px);font-weight:800}
+h2{font-size:26px}
+h3{font-size:19px;margin-top:22px}
+.head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:14px 24px}
+.lede{margin:8px 0 0;color:var(--mute);font-size:17px;max-width:52ch}
+.home{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border-radius:12px;border:1px solid var(--line);color:var(--ink);font-weight:700;text-decoration:none}
+.home:hover{background:rgba(244,239,228,.08)}
+:focus-visible{outline:2px solid var(--lamp);outline-offset:3px}
+.play{display:grid;grid-template-columns:auto minmax(0,320px);gap:clamp(24px,4vw,52px);justify-content:center;align-items:start;padding-top:0}
+cross-to-the-mess{width:clamp(300px,calc((100svh - 290px)*.75),540px)}
+.side{padding-top:34px}
+.side ol{margin:12px 0 0;padding-left:20px}
+.side li{margin-bottom:6px}
+.haz{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
+.haz li{margin:0;padding:8px 12px;border-radius:12px;background:var(--panel)}
+.haz b{display:block}
+.haz span{color:var(--mute);font-size:14px}
+footer{color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
+footer p{margin:0}
+@media(max-width:860px){.play{grid-template-columns:minmax(0,1fr)}cross-to-the-mess{width:min(100%,max(280px,calc((100svh - 250px)*.75)),540px)}.side{padding-top:8px;max-width:540px;margin-inline:auto;width:100%}}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="wrap head">
+    <div>
+      <h1>404: you're lost on campus</h1>
+      <p class="lede">This page doesn't exist. The mess does, and it shuts at 9:30.</p>
+    </div>
+    <a class="home" href="/">Back to home</a>
+  </div>
+</header>
+
+<main class="band wrap play">
+  <cross-to-the-mess></cross-to-the-mess>
+  <aside class="side">
+    <h2>How to get fed</h2>
+    <ol>
+      <li>You start at LHC, at the bottom. The mess is at the top.</li>
+      <li>Hop one step at a time. Trees block you, and anything that moves sends you back to LHC.</li>
+      <li>Get in before 9:30. The earlier you arrive, the bigger the bonus.</li>
+      <li>Each day is a different bhawan's mess, and the traffic gets faster.</li>
+    </ol>
+    <h3>On the way</h3>
+    <ul class="haz">
+      <li><b>Cycles</b><span>Fast, quiet, and nobody rings the bell.</span></li>
+      <li><b>E-rickshaws</b><span>Long. Wait for the gap.</span></li>
+      <li><b>Profs on scooters</b><span>From day 2. The fastest thing on campus.</span></li>
+      <li><b>Dogs</b><span>They nap in the middle of the track, then sprint off as a pack.</span></li>
+      <li><b>Monkeys</b><span>Small and quick, along the footpaths.</span></li>
+    </ul>
+  </aside>
+</main>
+
+<footer class="band">
+  <div class="wrap"><p>Cross to the Mess is made by IMG, IIT Roorkee, and is open source.</p></div>
+</footer>
+<script src="dist/cross-to-the-mess.js"></script>
+</body>
+</html>

@@ -1,0 +1,108 @@
+import { createGame } from './game/game.js';
+import { createRenderer } from './render.js';
+import { createView } from './ui/view.js';
+import { startLoop } from './engine/loop.js';
+import { bindInput } from './engine/input.js';
+import { fitCanvas } from './engine/canvas.js';
+
+const BEST_KEY = 'cross-to-the-mess:best';
+
+function loadBest() {
+  try {
+    return Number(localStorage.getItem(BEST_KEY)) || 0;
+  } catch {
+    return 0;
+  }
+}
+
+function saveBest(best) {
+  try {
+    localStorage.setItem(BEST_KEY, String(best));
+  } catch {
+    // Private mode or storage turned off: the best score lasts this visit only.
+  }
+}
+
+// <cross-to-the-mess seed="123"></cross-to-the-mess>
+// `seed` is optional; leave it out for a new campus every visit.
+class CrossToTheMess extends HTMLElement {
+  connectedCallback() {
+    if (this.teardown) return;
+    const root = this.shadowRoot || this.attachShadow({ mode: 'open' });
+    const view = createView(root);
+
+    const seedAttr = Number(this.getAttribute('seed'));
+    const seed = seedAttr > 0 ? seedAttr : Math.floor(Math.random() * 2147483646) + 1;
+
+    const game = createGame({
+      seed,
+      best: loadBest(),
+      onEvent(type, data) {
+        if (type === 'start') {
+          view.start.hidden = true;
+          view.hideOverlay();
+        } else if (type === 'toast') {
+          view.toast(data);
+        } else if (type === 'pause') {
+          view.showOverlay('Paused', 'The mess clock has stopped too. Lucky you.', 'Resume');
+        } else if (type === 'resume') {
+          view.hideOverlay();
+          view.canvas.focus();
+        } else if (type === 'over') {
+          saveBest(data.best);
+          view.showOverlay(data.title, data.text, 'Run again');
+        }
+      },
+    });
+
+    const renderer = createRenderer(view.canvas);
+    const unfit = fitCanvas(view.canvas, (size) => {
+      renderer.resize(size);
+      renderer.draw(game.state);
+    });
+
+    const unbind = bindInput({
+      surface: view.canvas,
+      buttons: view.pad,
+      onMove: (dc, dr) => game.move(dc, dr),
+      onPause: () => (game.state.paused ? game.resume() : game.pause()),
+    });
+
+    view.start.addEventListener('click', () => {
+      game.start();
+      view.canvas.focus();
+    });
+    view.overlayButton.addEventListener('click', () => {
+      if (game.state.mode === 'over') game.restart();
+      else game.resume();
+      view.canvas.focus();
+    });
+
+    const onHidden = () => document.hidden && game.pause();
+    document.addEventListener('visibilitychange', onHidden);
+
+    const loop = startLoop({
+      step: (dt) => game.step(dt),
+      draw: () => {
+        renderer.draw(game.state);
+        view.hud(game.state);
+      },
+    });
+
+    this.game = game;
+    this.teardown = () => {
+      loop.stop();
+      unbind();
+      unfit();
+      view.destroy();
+      document.removeEventListener('visibilitychange', onHidden);
+    };
+  }
+
+  disconnectedCallback() {
+    if (this.teardown) this.teardown();
+    this.teardown = null;
+  }
+}
+
+if (!customElements.get('cross-to-the-mess')) customElements.define('cross-to-the-mess', CrossToTheMess);
