@@ -1,0 +1,20 @@
+{
+  "name": "cross-to-the-mess",
+  "version": "0.1.0",
+  "description": "A tiny campus game for IMG's 404 pages: get from LHC to the mess before it shuts.",
+  "type": "module",
+  "license": "MIT",
+  "main": "dist/cross-to-the-mess.js",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "dev": "esbuild src/index.js --bundle --format=iife --outfile=dist/cross-to-the-mess.js --servedir=. --serve=8080",
+    "build": "esbuild src/index.js --bundle --minify --format=iife --target=es2020 --outfile=dist/cross-to-the-mess.js",
+    "size": "node scripts/size.js",
+    "test": "node --test \"test/*.test.js\""
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}
