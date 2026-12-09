@@ -4,6 +4,7 @@ import { createView } from './ui/view.js';
 import { startLoop } from './engine/loop.js';
 import { bindInput } from './engine/input.js';
 import { fitCanvas } from './engine/canvas.js';
+import { themeColor } from './ui/theme.js';
 
 const BEST_KEY = 'cross-to-the-mess:best';
 
@@ -23,13 +24,15 @@ function saveBest(best) {
   }
 }
 
-// <cross-to-the-mess seed="123"></cross-to-the-mess>
-// `seed` is optional; leave it out for a new campus every visit.
+// <cross-to-the-mess seed="123" theme="blue"></cross-to-the-mess>
+// Both attributes are optional. Leave out `seed` for a new campus every visit,
+// and `theme` to follow the visitor's Channel i theme colour.
 class CrossToTheMess extends HTMLElement {
   connectedCallback() {
     if (this.teardown) return;
     const root = this.shadowRoot || this.attachShadow({ mode: 'open' });
     const view = createView(root);
+    this.style.setProperty('--accent', themeColor(this.getAttribute('theme')));
 
     const seedAttr = Number(this.getAttribute('seed'));
     const seed = seedAttr > 0 ? seedAttr : Math.floor(Math.random() * 2147483646) + 1;

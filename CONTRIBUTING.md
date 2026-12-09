@@ -11,7 +11,7 @@ Thanks for helping people get to the mess on time. This repo is part of MergeFes
 ## Ground rules
 
 - **Keep it small.** The game sits on 404 pages and has to load instantly. Don't add libraries, and keep the build under 30 KB gzipped (`npm run size` checks this).
-- **Original art only.** Draw sprites in code, like the ones in `src/sprites/`, or use art you made yourself. Nothing copied from other games, and no official IITR logos or emblems.
+- **Original art only.** Draw sprites in code, like the ones in `src/sprites/`, or use art you made yourself. Nothing copied from other games, and no official IITR logos or emblems. Landmarks should look like the real building; check a photo.
 - **Rules stay testable.** Code in `src/game/` must not touch the DOM or the canvas. If you change how the game plays, add or update a test in `test/`.
 - **Phones count.** Check your change on a narrow screen with touch, not only with a keyboard.
 
@@ -20,6 +20,7 @@ Thanks for helping people get to the mess on time. This repo is part of MergeFes
 | You want to... | Look at |
 | --- | --- |
 | Add a bhawan, a menu item or a funny message | `src/data/` |
+| Add a campus landmark or a new place to start from | `src/data/places.js` and a drawing in `src/sprites/places.js` |
 | Add something new that moves | `src/game/kinds.js`, a sprite in `src/sprites/`, and `src/sprites/index.js` |
 | Change how hard a day is | `dayDifficulty` in `src/game/config.js` |
 | Change how lanes are built | `src/game/level.js` |

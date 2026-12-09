@@ -1,37 +1,38 @@
 import { clockText } from '../game/game.js';
 
 const CSS = `
-:host{--ink:#f4efe4;--mute:#b4bead;--panel:#17291f;--line:rgba(244,239,228,.16);--lamp:#ffd166;display:block;max-width:540px;margin-inline:auto;color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+:host{--accent:#6435c9;--ink:rgba(0,0,0,.87);--mute:rgba(0,0,0,.6);--line:rgba(34,36,38,.15);--soft:#f9fafb;--red:#db2828;--radius:.28571429rem;display:block;max-width:540px;margin-inline:auto;color:var(--ink);font:15px/1.4285em Lato,"Helvetica Neue",Arial,Helvetica,sans-serif}
 *{box-sizing:border-box;min-width:0}
-.hud{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:4px 18px;align-items:end;margin-bottom:10px}
+.hud{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:4px 18px;align-items:end;margin-bottom:10px;padding:10px 14px;background:#fff;border:1px solid var(--line);border-radius:var(--radius);box-shadow:0 1px 2px 0 var(--line)}
 .hud span{display:block;color:var(--mute);font-size:13px;line-height:1.3}
-.hud b{display:block;font-size:18px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.late{color:var(--lamp)}
+.hud b{display:block;font-size:18px;line-height:1.3;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hud .score{color:var(--accent)}
+.late{color:var(--red)}
 .lives{display:flex;gap:5px;padding-block:5px}
-.lives i{width:14px;height:14px;border-radius:50%;border:2px solid var(--mute)}
-.lives i.on{background:var(--lamp);border-color:var(--lamp)}
-.board{position:relative;aspect-ratio:3/4;border-radius:16px;overflow:hidden;background:#22432d;box-shadow:0 0 0 1px var(--line),0 18px 40px rgba(0,0,0,.35)}
-.board:focus-within{box-shadow:0 0 0 2px var(--lamp),0 18px 40px rgba(0,0,0,.35)}
+.lives i{width:14px;height:14px;border-radius:50%;border:2px solid var(--line)}
+.lives i.on{background:var(--accent);border-color:var(--accent)}
+.board{position:relative;aspect-ratio:3/4;border-radius:var(--radius);overflow:hidden;background:#233d3c;box-shadow:0 0 0 1px var(--line),0 2px 4px 0 rgba(34,36,38,.12),0 2px 10px 0 rgba(34,36,38,.15)}
+.board:focus-within{box-shadow:0 0 0 2px var(--accent),0 2px 10px 0 rgba(34,36,38,.15)}
 canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
-.toast{position:absolute;left:50%;top:calc(100% / 12 + 8px);width:max-content;max-width:calc(100% - 24px);margin:0;padding:8px 14px;border-radius:12px;background:rgba(12,24,18,.92);border:1px solid var(--line);font-size:15px;text-align:center;pointer-events:none;opacity:0;transform:translate(-50%,-6px);transition:opacity .2s,transform .2s}
+.toast{position:absolute;left:50%;top:calc(100% / 12 + 8px);width:max-content;max-width:calc(100% - 24px);margin:0;padding:.7em 1em;border-radius:var(--radius);background:#fff;color:var(--ink);box-shadow:0 0 0 1px var(--line),0 2px 10px rgba(0,0,0,.25);font-size:14px;text-align:center;pointer-events:none;opacity:0;transform:translate(-50%,-6px);transition:opacity .2s,transform .2s}
 .toast.on{opacity:1;transform:translate(-50%,0)}
-.overlay{position:absolute;inset:0;display:grid;place-items:center;padding:16px;background:rgba(8,16,12,.62)}
+.overlay{position:absolute;inset:0;display:grid;place-items:center;padding:16px;background:rgba(0,0,0,.55)}
 .overlay[hidden]{display:none}
-.card{max-width:320px;padding:22px;border-radius:16px;background:var(--panel);border:1px solid var(--line);text-align:center}
-.card h2{margin:0;font-size:26px;line-height:1.1}
-.card p{color:var(--mute);margin:10px 0 18px}
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 20px;border-radius:12px;border:1px solid var(--ink);background:var(--ink);color:#0f1f18;font:700 16px system-ui,sans-serif;cursor:pointer}
-.btn:hover{background:var(--lamp);border-color:var(--lamp)}
+.card{max-width:320px;padding:1.25rem 1.5rem;border-radius:var(--radius);background:#fff;box-shadow:0 1px 3px 0 #d4d4d5,0 0 0 1px #d4d4d5;text-align:center}
+.card h2{margin:0;font-size:1.43rem;line-height:1.2;font-weight:700}
+.card p{color:var(--mute);margin:.6em 0 1.2em}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 1.5em;border-radius:var(--radius);border:0;background:var(--accent);color:#fff;font:700 15px Lato,"Helvetica Neue",Arial,sans-serif;cursor:pointer}
+.btn:hover{filter:brightness(.92)}
 .btn[hidden]{display:none}
-:focus-visible{outline:2px solid var(--lamp);outline-offset:3px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-top:12px}
 .bar p{margin:0;color:var(--mute);font-size:14px}
 .pad{display:none}
 .touch{display:none}
-.pad button{min-height:56px;border-radius:14px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:700 22px system-ui,sans-serif;touch-action:manipulation;cursor:pointer}
-.pad button:active{background:#22432d}
+.pad button{min-height:56px;border-radius:var(--radius);border:0;background:#e0e1e2;color:var(--ink);font:700 22px system-ui,sans-serif;touch-action:manipulation;cursor:pointer}
+.pad button:active{background:var(--accent);color:#fff}
 @media (pointer:coarse){.keys{display:none}.touch{display:block}.pad{display:grid;grid-template-columns:repeat(3,minmax(0,72px));grid-template-rows:repeat(2,56px);gap:8px;justify-content:center;margin-top:14px}.pad .u{grid-column:2;grid-row:1}.pad .l{grid-column:1;grid-row:2}.pad .d{grid-column:2;grid-row:2}.pad .r{grid-column:3;grid-row:2}}
-@media (max-width:440px){.hud{gap:4px 12px}.hud b{font-size:16px}}
+@media (max-width:440px){.hud{gap:4px 12px;padding:8px 10px}.hud b{font-size:16px}}
 @media (prefers-reduced-motion:reduce){.toast{transition:none}}
 `;
 
@@ -40,10 +41,10 @@ const HTML = `
   <div><span data-el="day">Day 1</span><b data-el="mess"></b></div>
   <div><span>Clock</span><b data-el="clock">9:10 pm</b></div>
   <div><span>Lives</span><div class="lives" data-el="lives" role="img"></div></div>
-  <div><span data-el="best">Best 0</span><b data-el="score">0</b></div>
+  <div><span data-el="best">Best 0</span><b class="score" data-el="score">0</b></div>
 </div>
 <div class="board">
-  <canvas data-el="canvas" tabindex="0" role="img" aria-label="Top-down campus at night: LHC at the bottom, the mess at the top, with roads, dirt tracks and footpaths of cycles, e-rickshaws, dogs and monkeys in between."></canvas>
+  <canvas data-el="canvas" tabindex="0" role="img" aria-label="Campus at night: the start at the bottom, the mess at the top, and in between roads, dirt tracks, footpaths and LBS ground, with cycles, e-rickshaws, dogs, joggers and monkeys, and campus buildings in the way."></canvas>
   <p class="toast" data-el="toast" role="status" aria-live="polite"></p>
   <div class="overlay" data-el="overlay" hidden>
     <div class="card"><h2 data-el="overlay-title"></h2><p data-el="overlay-text"></p><button class="btn" type="button" data-el="overlay-btn"></button></div>

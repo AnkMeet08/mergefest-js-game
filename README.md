@@ -1,8 +1,10 @@
 # Cross to the Mess
 
-A tiny campus game for IMG's 404 pages. You're lost on campus, it's 9:10 pm, and the mess shuts at 9:30. Get from LHC to the mess without being run over by a cycle, an e-rickshaw or a prof on a scooter, and without waking the dogs or losing your ID card to a monkey.
+A tiny campus game for Channel i's 404 page. You're lost on campus, it's 9:10 pm, and the mess shuts at 9:30. Get from the lecture halls to your bhawan mess without being run over by a cycle, an e-rickshaw or a prof on a scooter, without walking into the joggers at LBS ground, and without waking the dogs or losing your ID card to a monkey.
 
-- Plain JavaScript and canvas, no libraries. The whole game is about 10 KB gzipped.
+- Real campus on the way: each day starts outside the APJ block, MGCL, the Gargi block or the Main Building (James Thomason Building), and those buildings stand in your way like trees do.
+- Looks like Channel i: Lato, Semantic UI greys, and the visitor's own Channel i theme colour.
+- Plain JavaScript and canvas, no libraries. The whole game is about 12 KB gzipped.
 - Works with a keyboard, a mouse, or a phone (swipe, tap or the on-screen buttons).
 - Every day is a different bhawan's mess, with faster traffic and less time.
 - Everything is drawn in code. There are no image or sound files.
@@ -35,10 +37,13 @@ Copy `dist/cross-to-the-mess.js` to the site and add two lines to its 404 page:
 
 Keep a normal "Back to home" link on the page too; not everyone who lands there wants to play. `index.html` in this repo is a complete example 404 page.
 
-The element takes one optional attribute, `seed`. The same seed always builds the same campus, which helps when you report or fix a bug:
+The element takes two optional attributes:
+
+- `seed`: the same seed always builds the same campus, which helps when you report or fix a bug.
+- `theme`: one of Channel i's theme names (`violet`, `blue`, `teal`, `red`, ...). Leave it out and the game uses the theme the visitor picked in Channel i settings, or violet.
 
 ```html
-<cross-to-the-mess seed="42"></cross-to-the-mess>
+<cross-to-the-mess seed="42" theme="blue"></cross-to-the-mess>
 ```
 
 ## How the code is laid out
@@ -53,9 +58,11 @@ src/
     kinds.js      everything that moves: speed, length, which lane, first day
     level.js      builds each day's lanes and moves things along them
     game.js       the rules: moving, getting hit, the clock, scoring
-  sprites/        one file per thing on the board, drawn in code
-  data/           bhawans, mess menus and the game's messages
+  sprites/        one file per thing on the board, drawn in code;
+                  places.js has the landmarks and LBS ground
+  data/           bhawans, mess menus, campus places and the game's messages
   ui/view.js      scores, messages, pause and game-over cards, d-pad
+  ui/theme.js     Channel i theme colours
 test/             tests for the rules and the level builder
 ```
 
