@@ -138,7 +138,10 @@ export function createGame({ seed = 1, best = 0, onEvent = () => {} } = {}) {
       state.score += SNACKS.samosa.points;
       text = `Samosa! +${SNACKS.samosa.points}`;
     } else if (kind === 'chai') {
-      if (!state.level.closed) state.level.closesAt += SNACKS.chai.seconds;
+      if (!state.level.closed) {
+        state.level.closesAt += SNACKS.chai.seconds;
+        state.level.chai = (state.level.chai || 0) + SNACKS.chai.seconds;
+      }
       text = state.level.closed ? 'Chai!' : 'Chai! More time';
     } else if (state.lives < LIVES) {
       state.lives += 1;
@@ -180,8 +183,10 @@ export function createGame({ seed = 1, best = 0, onEvent = () => {} } = {}) {
   }
 
   function nextDay() {
+    const before = state.level.closesAt - (state.level.chai || 0);
     state.day += 1;
     state.level = generateDay(state.day, state.level.seed);
+    if (state.level.closesAt < before) emit('toast', `From today the mess shuts after ${state.level.closesAt} seconds.`);
     state.player = newPlayer();
     state.clock = 0;
     state.safe = 0;

@@ -2,7 +2,7 @@
 
 **Play it: https://bhavi-1266.github.io/mergefest-js-game/**
 
-A tiny campus game for Channel i's 404 page. You're lost on campus and the mess shuts 15 seconds after you start; the board counts it down ("Mess closes in 12s"). Walk the real way from the LHC to your bhawan mess: past the APJ and Gargi blocks, MGCL, the main road, the Main Building (James Thomason Building) and LBS ground. Don't get run over by a cycle, an e-rickshaw, the campus e-buggy or a prof on a scooter, don't walk into the joggers at LBS, don't wake the dogs, and don't lose your ID card to a monkey.
+A tiny campus game for Channel i's 404 page. You're lost on campus and the mess shuts 15 seconds after you start (10 seconds from day 3); the board counts it down ("Mess closes in 12s"). Walk the real way from the LHC to your bhawan mess: past the APJ and Gargi blocks, MGCL, the main road, the Main Building (James Thomason Building) and LBS ground. Don't get run over by a cycle, an e-rickshaw, the campus e-buggy or a prof on a scooter, don't walk into the joggers at LBS, don't wake the dogs, and don't lose your ID card to a monkey.
 
 - The map is a long, wide stretch of campus and the camera follows you up it. The route itself is in `src/data/route.js`.
 - Looks like Channel i: Lato, Semantic UI greys, and the visitor's own Channel i theme colour.
@@ -12,7 +12,7 @@ A tiny campus game for Channel i's 404 page. You're lost on campus and the mess 
 - Keep stepping forward without stopping to build a rush: double points after four quick steps, triple after eight.
 - Reach the mess and your student sits down at a table outside the door and eats a thali of that night's menu, right on the board (a campus dog comes to watch), before the next day starts.
 - Make it before the mess shuts and you eat in the mess, with bonus points for every second to spare. Too late and the mess door says CLOSED, so you eat Maggi at the canteen next door for fewer points. Either way, the next day starts.
-- Every day is a different bhawan's mess, with faster traffic.
+- Every day is a different bhawan's mess, and the traffic gets 5% faster.
 - Everything is drawn in code. There are no image or sound files.
 
 ## Play it locally

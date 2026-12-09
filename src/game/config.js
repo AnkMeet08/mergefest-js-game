@@ -19,9 +19,10 @@ export const SNACKS = {
   life: { points: 100 }, // a spare life, or points when you have all three
 };
 
-// The mess shuts this many seconds after the first step of the day. The
-// board counts it down: "Mess closes in 12s".
-export const CLOSES_IN = 15;
+// The mess shuts this many seconds after the first step of the day, and the
+// board counts it down: "Mess closes in 12s". `early` seconds for the first
+// `earlyDays` days, then `later`.
+export const CLOSES_IN = { early: 15, earlyDays: 2, later: 10 };
 
 // Points for dinner. In the mess: `mess`, plus `perSecond` for every second
 // to spare. Too late for the mess: the canteen, for `canteen` points.
@@ -31,7 +32,8 @@ export const DINNER = { mess: 100, perSecond: 5, canteen: 30 };
 export function dayDifficulty(day) {
   const d = day - 1;
   return {
-    speed: Math.min(2.2, 1 + 0.1 * d), // multiplies every hazard's speed
+    speed: Math.min(2, 1.05 ** d), // multiplies every hazard's speed: 5% more each day
     gap: Math.max(1.6, 3.2 - 0.15 * d), // smallest empty stretch in a lane, in tiles
+    closesIn: day <= CLOSES_IN.earlyDays ? CLOSES_IN.early : CLOSES_IN.later, // seconds
   };
 }

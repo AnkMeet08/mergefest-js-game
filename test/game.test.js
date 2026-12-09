@@ -117,7 +117,7 @@ test('the mess shuts after its countdown, but the run goes on', () => {
   const game = createGame({ seed: 5, onEvent: (type) => events.push(type) });
   emptyBoard(game);
   const { closesAt } = game.state.level;
-  assert.equal(closesAt, CLOSES_IN);
+  assert.equal(closesAt, CLOSES_IN.early);
   game.start();
   run(game, closesAt - 0.5);
   assert.equal(game.state.level.closed, false);
@@ -151,7 +151,7 @@ test('in time, dinner is in the mess; too late, it is the canteen', () => {
   const late = createGame({ seed: 5 });
   emptyBoard(late);
   late.start();
-  run(late, CLOSES_IN + 1);
+  run(late, CLOSES_IN.early + 1);
   walkToTheTop(late);
   assert.equal(late.state.mode, 'won');
   assert.equal(late.state.meal.place, 'canteen');
@@ -233,4 +233,25 @@ test('quick steps forward build a rush that doubles the points', () => {
   const before = game.state.score;
   game.move(0, -1);
   assert.equal(game.state.score - before, 10, 'a pause ends the rush');
+});
+
+test('after two days the mess shuts sooner, and traffic speeds up 5% a day', async () => {
+  const { dayDifficulty } = await import('../src/game/config.js');
+  assert.equal(dayDifficulty(1).closesIn, CLOSES_IN.early);
+  assert.equal(dayDifficulty(2).closesIn, CLOSES_IN.early);
+  assert.equal(dayDifficulty(3).closesIn, CLOSES_IN.later);
+  assert.equal(dayDifficulty(1).speed, 1);
+  assert.ok(Math.abs(dayDifficulty(2).speed - 1.05) < 1e-9);
+  assert.ok(Math.abs(dayDifficulty(3).speed - 1.1025) < 1e-9);
+
+  const said = [];
+  const game = createGame({ seed: 5, onEvent: (type, text) => type === 'toast' && said.push(text) });
+  for (let day = 1; day <= 2; day++) {
+    emptyBoard(game);
+    walkToTheTop(game);
+    run(game, WIN_PAUSE + 0.2);
+  }
+  assert.equal(game.state.day, 3);
+  assert.equal(game.state.level.closesAt, CLOSES_IN.later);
+  assert.match(said.at(-1), /10 seconds/);
 });
