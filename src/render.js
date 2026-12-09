@@ -5,11 +5,23 @@ import { SPRITES, drawStudent, drawGround, drawTree, drawLamp, drawLandmark, glo
 const LAMP = 'rgba(255,196,110,0.22)';
 const HEADLIGHT = 'rgba(255,240,190,0.16)';
 const FLOOD = 'rgba(210,225,255,0.16)';
+const MIN_TILE = 34; // px; on narrow screens the camera pans sideways instead
+const FOLLOW = 0.62; // keep the student this far down the view
 
-// Draws the whole board from the game state, once per frame.
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+
+// Where the camera should look so the student stays in view. When the whole
+// map fits, it is centred instead.
+function target(pos, view, size) {
+  if (view >= size) return (size - view) / 2;
+  return clamp(pos, 0, size - view);
+}
+
+// Draws the part of the campus the camera can see, once per frame.
 export function createRenderer(canvas) {
   const ctx = canvas.getContext('2d');
   let size = { width: 0, height: 0, dpr: 1 };
+  const cam = { x: 0, y: 0, level: null };
 
   // Runs `draw` with tile units: (0, 0) at (x, y) tiles, one tile = 1.
   function inTiles(T, x, y, flip, draw) {
@@ -22,48 +34,69 @@ export function createRenderer(canvas) {
 
   function draw(state) {
     if (!size.width) return;
-    const T = size.width / COLS;
-    const W = COLS * T;
-    const H = ROWS * T;
+    const T = Math.max(size.width / COLS, MIN_TILE);
+    const viewCols = size.width / T;
+    const viewRows = size.height / T;
     const { lanes } = state.level;
+
+    const p = state.player;
+    const t = 1 - (1 - p.hop) ** 2;
+    const px = p.fromCol + (p.col - p.fromCol) * t + 0.5;
+    const py = p.fromRow + (p.row - p.fromRow) * t + 0.5;
+
+    const tx = target(px - viewCols / 2, viewCols, COLS);
+    const ty = target(py - viewRows * FOLLOW, viewRows, ROWS);
+    if (cam.level !== state.level) {
+      cam.level = state.level; // a new day: jump straight to the start
+      cam.x = tx;
+      cam.y = ty;
+    } else {
+      cam.x += (tx - cam.x) * 0.15;
+      cam.y += (ty - cam.y) * 0.15;
+    }
+
     ctx.setTransform(size.dpr, 0, 0, size.dpr, 0, 0);
+    ctx.fillStyle = '#1b1838';
+    ctx.fillRect(0, 0, size.width, size.height);
+    ctx.setTransform(size.dpr, 0, 0, size.dpr, -cam.x * T * size.dpr, -cam.y * T * size.dpr);
 
-    lanes.forEach((_, r) => drawGround(ctx, T, lanes, r, state.level));
+    const first = Math.max(0, Math.floor(cam.y) - 1);
+    const last = Math.min(ROWS - 1, Math.ceil(cam.y + viewRows) + 1);
+    const visible = [];
+    for (let r = first; r <= last; r++) visible.push(r);
 
-    lanes.forEach((lane, r) => {
+    for (const r of visible) drawGround(ctx, T, lanes, r, state.level);
+
+    for (const r of visible) {
+      const lane = lanes[r];
       if (lane.trees) for (const c of lane.trees) inTiles(T, c, r, false, () => drawTree(ctx));
       if (lane.blocks) for (const b of lane.blocks) drawLandmark(ctx, T, b.id, b.col, r, b.w);
       if (lane.lamps) {
         if (!isBlocked(lane, 0)) inTiles(T, 0.2, r + 0.5, false, () => drawLamp(ctx));
         if (!isBlocked(lane, COLS - 1)) inTiles(T, COLS - 0.2, r + 0.5, false, () => drawLamp(ctx));
       }
-      if (!lane.ents) return;
-      const sprite = SPRITES[lane.kind];
+      if (!lane.ents) continue;
       for (const e of lane.ents) {
         if (e.x > COLS + 0.2 || e.x + e.len < -0.2) continue;
+        const sprite = SPRITES[e.kind || lane.kind];
         inTiles(T, e.x + e.len / 2, r + 0.5, lane.dir < 0, () => sprite(ctx, e, lane));
       }
-    });
-
-    const p = state.player;
-    const blink = state.safe > 0 && Math.floor(state.safe * 10) % 2 === 1;
-    if (!blink) {
-      const t = 1 - (1 - p.hop) ** 2;
-      const x = p.fromCol + (p.col - p.fromCol) * t + 0.5;
-      const y = p.fromRow + (p.row - p.fromRow) * t + 0.5;
-      inTiles(T, x, y, false, () => drawStudent(ctx, p.face, Math.sin(p.hop * Math.PI) * 0.16));
     }
 
-    // Night lighting: lamps, headlights and the mess door, then a vignette.
+    const blink = state.safe > 0 && Math.floor(state.safe * 10) % 2 === 1;
+    if (!blink) inTiles(T, px, py, false, () => drawStudent(ctx, p.face, Math.sin(p.hop * Math.PI) * 0.16));
+
+    // Night lighting: lamps, floodlights, headlights and buildings.
     ctx.globalCompositeOperation = 'lighter';
-    glow(ctx, 4.5 * T, 0.8 * T, 1.8 * T, 'rgba(255,180,90,0.24)');
-    lanes.forEach((lane, r) => {
+    for (const r of visible) {
+      const lane = lanes[r];
       const y = (r + 0.5) * T;
+      if (lane.type === 'mess') glow(ctx, (COLS / 2) * T, 0.8 * T, 1.8 * T, 'rgba(255,180,90,0.24)');
       if (lane.lamps) {
         glow(ctx, 0.2 * T, y, 1.3 * T, LAMP);
         glow(ctx, (COLS - 0.2) * T, y, 1.3 * T, LAMP);
       }
-      if (lane.type === 'ground') {
+      if (lane.type === 'ground' || lane.type === 'field') {
         glow(ctx, 0.3 * T, y, 2 * T, FLOOD);
         glow(ctx, (COLS - 0.3) * T, y, 2 * T, FLOOD);
       }
@@ -77,12 +110,15 @@ export function createRenderer(canvas) {
           glow(ctx, (front + lane.dir * 0.35) * T, y, 0.8 * T, HEADLIGHT);
         }
       }
-    });
+    }
     ctx.globalCompositeOperation = 'source-over';
 
-    const v = ctx.createRadialGradient(W / 2, H / 2, H * 0.35, W / 2, H / 2, H * 0.78);
+    ctx.setTransform(size.dpr, 0, 0, size.dpr, 0, 0);
+    const W = size.width;
+    const H = size.height;
+    const v = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.4, W / 2, H / 2, Math.max(W, H) * 0.75);
     v.addColorStop(0, 'rgba(18,14,44,0)');
-    v.addColorStop(1, 'rgba(18,14,44,0.5)');
+    v.addColorStop(1, 'rgba(18,14,44,0.45)');
     ctx.fillStyle = v;
     ctx.fillRect(0, 0, W, H);
   }

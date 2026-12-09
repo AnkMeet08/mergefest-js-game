@@ -1,12 +1,13 @@
 import { circle, ellipse, box } from './shapes.js';
 import { COLS } from '../game/config.js';
-import { fitText, drawStart, drawLbs } from './places.js';
+import { fitText, drawStart, drawLbs, drawField } from './places.js';
 
 // Lanes, trees, lamps and the mess. Ground functions draw in pixels
 // (T is one tile in pixels) so the signs' lettering stays crisp.
 
 const GROUND = {
   grass: '#233d3c',
+  lawn: '#2a4a36',
   road: '#2d3050',
   track: '#5e4c3b',
   path: '#3a3d5e',
@@ -20,11 +21,15 @@ export function drawGround(ctx, T, lanes, r, level) {
   if (lane.type === 'mess') return drawMess(ctx, T, level.bhawan);
   if (lane.type === 'start') return drawStart(ctx, T, level.start, r);
   if (lane.type === 'ground') return drawLbs(ctx, T, r);
+  if (lane.type === 'field') return drawField(ctx, T, r);
 
   ctx.fillStyle = GROUND[lane.type];
   ctx.fillRect(0, y, W, T);
 
-  if (lane.type === 'grass') {
+  if (lane.type === 'lawn') {
+    ctx.fillStyle = 'rgba(255,255,255,0.035)';
+    for (let c = 0; c < COLS; c += 2) ctx.fillRect(c * T, y, T, T);
+  } else if (lane.type === 'grass') {
     ctx.strokeStyle = '#2f5249';
     ctx.lineWidth = Math.max(1, T * 0.03);
     ctx.beginPath();
@@ -76,7 +81,10 @@ function drawMess(ctx, T, bhawan) {
   ctx.fillStyle = '#6b2c20';
   ctx.fillRect(0, 0, W, T * 0.1);
 
-  [0, 1, 2, 6, 7, 8].forEach((c, i) => {
+  const mid = Math.floor(COLS / 2); // the door and sign take the middle three tiles
+  const windows = [];
+  for (let c = 0; c < COLS; c++) if (Math.abs(c - mid) > 1) windows.push(c);
+  windows.forEach((c, i) => {
     const lit = (i + bhawan.length) % 3 !== 0;
     box(ctx, c * T + T * 0.22, T * 0.26, T * 0.56, T * 0.42, T * 0.06, '#4a1f16');
     box(ctx, c * T + T * 0.27, T * 0.31, T * 0.46, T * 0.32, T * 0.04, lit ? '#ffd98a' : '#2a2430');
@@ -84,16 +92,16 @@ function drawMess(ctx, T, bhawan) {
     ctx.fillRect(c * T + T * 0.49, T * 0.31, T * 0.02, T * 0.32);
   });
 
-  box(ctx, T * 3.05, T * 0.12, T * 2.9, T * 0.36, T * 0.06, '#f4efe4');
+  box(ctx, T * (mid - 0.95), T * 0.12, T * 2.9, T * 0.36, T * 0.06, '#f4efe4');
   const sign = `${bhawan.toUpperCase()} MESS`;
   ctx.fillStyle = '#5a2418';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   fitText(ctx, sign, T * 2.7, Math.round(T * 0.26), 800);
-  ctx.fillText(sign, T * 4.5, T * 0.31);
+  ctx.fillText(sign, T * (mid + 0.5), T * 0.31);
 
-  box(ctx, T * 3.85, T * 0.54, T * 1.3, T * 0.46, T * 0.1, '#4a1f16');
-  box(ctx, T * 3.93, T * 0.6, T * 1.14, T * 0.4, T * 0.08, '#ffcf7a');
+  box(ctx, T * (mid - 0.15), T * 0.54, T * 1.3, T * 0.46, T * 0.1, '#4a1f16');
+  box(ctx, T * (mid - 0.07), T * 0.6, T * 1.14, T * 0.4, T * 0.08, '#ffcf7a');
   ctx.fillStyle = '#b9a58a';
   ctx.fillRect(0, T * 0.92, W, T * 0.08);
 }

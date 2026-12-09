@@ -108,9 +108,10 @@ export function createGame({ seed = 1, best = 0, onEvent = () => {} } = {}) {
     emit('day', state.day);
   }
 
-  function hit(lane) {
-    const asleep = lane.kind === 'dog' && lane.nap && lane.nap.sleeping;
-    const text = rng.pick(HIT[asleep ? 'dogAsleep' : lane.kind] || ['Ouch.']);
+  function hit(lane, thing) {
+    const kind = thing.kind || lane.kind;
+    const asleep = kind === 'dog' && lane.nap && lane.nap.sleeping;
+    const text = rng.pick(HIT[asleep ? 'dogAsleep' : kind] || ['Ouch.']);
     state.lives -= 1;
     if (state.lives <= 0) return end('Out of lives', text);
     emit('toast', `${text} Back to ${placeName(state.level.start)}.`);
@@ -160,7 +161,8 @@ export function createGame({ seed = 1, best = 0, onEvent = () => {} } = {}) {
     }
     if (state.safe <= 0) {
       const lane = state.level.lanes[p.row];
-      if (hitAt(lane, p.col)) hit(lane);
+      const thing = hitAt(lane, p.col);
+      if (thing) hit(lane, thing);
     }
   }
 

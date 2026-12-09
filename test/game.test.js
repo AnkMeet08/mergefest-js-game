@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createGame, clockText } from '../src/game/game.js';
-import { ROWS, LIVES } from '../src/game/config.js';
+import { ROWS, LIVES, START } from '../src/game/config.js';
 
 // Clears the board so a test can place exactly what it needs.
 function emptyBoard(game) {
@@ -27,7 +27,7 @@ test('the first move starts the game', () => {
 test('a tree blocks the way', () => {
   const game = createGame({ seed: 5 });
   emptyBoard(game);
-  game.state.level.lanes[ROWS - 2] = { type: 'grass', trees: [4], tufts: [] };
+  game.state.level.lanes[ROWS - 2] = { type: 'grass', trees: [START.col], tufts: [] };
   game.move(0, -1);
   assert.equal(game.state.player.row, ROWS - 1);
 });
@@ -36,6 +36,7 @@ test('reaching the mess scores and starts the next day', () => {
   const events = [];
   const game = createGame({ seed: 5, onEvent: (type) => events.push(type) });
   emptyBoard(game);
+  for (const lane of game.state.level.lanes) if (lane.blocks) lane.blocks = [];
   for (let i = 0; i < ROWS - 1; i++) {
     game.move(0, -1);
     run(game, 0.15);
@@ -49,6 +50,24 @@ test('reaching the mess scores and starts the next day', () => {
   assert.ok(events.includes('day'));
 });
 
+test('an e-buggy among the e-rickshaws hits like itself', () => {
+  const said = [];
+  const game = createGame({ seed: 5, onEvent: (type, text) => type === 'toast' && said.push(text) });
+  emptyBoard(game);
+  game.state.level.lanes[ROWS - 2] = {
+    type: 'road',
+    kind: 'rickshaw',
+    dir: 1,
+    speed: 0,
+    ents: [{ x: START.col - 1, len: 2.6, phase: 0, look: 0, kind: 'buggy' }],
+    tufts: [],
+  };
+  game.move(0, -1);
+  run(game, 0.05);
+  assert.equal(game.state.lives, LIVES - 1);
+  assert.match(said[0], /e-buggy/);
+});
+
 test('getting hit costs a life and sends you back to the start', () => {
   const game = createGame({ seed: 5 });
   emptyBoard(game);
@@ -57,7 +76,7 @@ test('getting hit costs a life and sends you back to the start', () => {
     kind: 'cycle',
     dir: 1,
     speed: 0,
-    ents: [{ x: 4, len: 1, phase: 0, look: 0 }],
+    ents: [{ x: START.col, len: 1, phase: 0, look: 0 }],
     tufts: [],
   };
   game.move(0, -1);
@@ -75,7 +94,7 @@ test('running out of lives ends the run', () => {
     kind: 'monkey',
     dir: 1,
     speed: 0,
-    ents: [{ x: 4, len: 1, phase: 0, look: 0 }],
+    ents: [{ x: START.col, len: 1, phase: 0, look: 0 }],
     tufts: [],
   };
   for (let i = 0; i < LIVES; i++) {

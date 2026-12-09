@@ -1,10 +1,10 @@
 # Cross to the Mess
 
-A tiny campus game for Channel i's 404 page. You're lost on campus, it's 9:10 pm, and the mess shuts at 9:30. Get from the lecture halls to your bhawan mess without being run over by a cycle, an e-rickshaw or a prof on a scooter, without walking into the joggers at LBS ground, and without waking the dogs or losing your ID card to a monkey.
+A tiny campus game for Channel i's 404 page. You're lost on campus, it's 9:10 pm, and the mess shuts at 9:30. Walk the real way from the LHC to your bhawan mess: past the APJ and Gargi blocks, MGCL, the main road, the Main Building (James Thomason Building) and LBS ground. Don't get run over by a cycle, an e-rickshaw, the campus e-buggy or a prof on a scooter, don't walk into the joggers at LBS, don't wake the dogs, and don't lose your ID card to a monkey.
 
-- Real campus on the way: each day starts outside the APJ block, MGCL, the Gargi block or the Main Building (James Thomason Building), and those buildings stand in your way like trees do.
+- The map is a long, wide stretch of campus and the camera follows you up it. The route itself is in `src/data/route.js`.
 - Looks like Channel i: Lato, Semantic UI greys, and the visitor's own Channel i theme colour.
-- Plain JavaScript and canvas, no libraries. The whole game is about 12 KB gzipped.
+- Plain JavaScript and canvas, no libraries. The whole game is about 13 KB gzipped.
 - Works with a keyboard, a mouse, or a phone (swipe, tap or the on-screen buttons).
 - Every day is a different bhawan's mess, with faster traffic and less time.
 - Everything is drawn in code. There are no image or sound files.
@@ -46,6 +46,12 @@ The element takes two optional attributes:
 <cross-to-the-mess seed="42" theme="blue"></cross-to-the-mess>
 ```
 
+The game fills the width you give it. Set its board height with the `--board-height` CSS variable; the example page uses 70% of the screen width and most of its height:
+
+```css
+cross-to-the-mess { width: 70vw; --board-height: calc(100svh - 330px); }
+```
+
 ## How the code is laid out
 
 ```
@@ -60,7 +66,7 @@ src/
     game.js       the rules: moving, getting hit, the clock, scoring
   sprites/        one file per thing on the board, drawn in code;
                   places.js has the landmarks and LBS ground
-  data/           bhawans, mess menus, campus places and the game's messages
+  data/           the campus route, bhawans, mess menus, places and messages
   ui/view.js      scores, messages, pause and game-over cards, d-pad
   ui/theme.js     Channel i theme colours
 test/             tests for the rules and the level builder

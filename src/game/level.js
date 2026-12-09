@@ -2,60 +2,56 @@ import { COLS, ROWS, START, dayDifficulty } from './config.js';
 import { KINDS } from './kinds.js';
 import { BHAWANS } from '../data/bhawans.js';
 import { MENUS } from '../data/menus.js';
-import { STARTS, LANDMARKS } from '../data/places.js';
+import { ROUTE } from '../data/route.js';
+import { PLACES } from '../data/places.js';
 import { createRng } from '../engine/rng.js';
 
 // Things in a lane wrap round from x = -2 to x = COLS + 2, just off the board.
 export const SPAN = COLS + 4;
 const PACK_GAP = 0.25; // space between dogs in one pack
-const MOVING = { road: true, track: true, path: true, ground: true };
+const MOVING = { road: true, track: true, lawn: true, path: true, ground: true };
 
-// Builds one day: where it starts, the lanes up to the mess, and what's on them.
+// Builds one day on the campus route: what moves in each lane, which way and
+// how fast, where the trees are and where each landmark stands.
 export function generateDay(day, seed) {
   const rng = createRng((Math.imul(seed >>> 0, 31) + day * 7919) >>> 0);
   const diff = dayDifficulty(day);
-  const lanes = [{ type: 'mess' }];
-
   let dir = rng.next() < 0.5 ? 1 : -1;
-  for (const type of laneTypes(rng, diff.maxRoads)) {
+
+  const lanes = ROUTE.map(({ type, area, landmarks }) => {
     const lane = {
       type,
-      tufts: Array.from({ length: 12 }, () => ({ x: rng.range(0, COLS), y: rng.range(0.15, 0.85) })),
+      area,
+      tufts: Array.from({ length: 20 }, () => ({ x: rng.range(0, COLS), y: rng.range(0.15, 0.85) })),
     };
     if (type === 'grass') {
+      lane.blocks = placeLandmarks(rng, landmarks || []);
       lane.trees = [];
-      const count = rng.next() < 0.75 ? rng.int(1, 2) : 0;
-      while (lane.trees.length < count) {
+      const count = rng.int(lane.blocks.length ? 0 : 1, lane.blocks.length ? 1 : 3);
+      for (let tries = 0; lane.trees.length < count && tries < 50; tries++) {
         const col = rng.int(0, COLS - 1);
-        if (!lane.trees.includes(col)) lane.trees.push(col);
+        const nearBlock = lane.blocks.some((b) => col >= b.col - 1 && col <= b.col + b.w);
+        if (!nearBlock && !lane.trees.includes(col)) lane.trees.push(col);
       }
-    } else {
+    } else if (MOVING[type]) {
       dir = -dir;
-      const kinds = Object.keys(KINDS).filter((k) => KINDS[k].lane === type && KINDS[k].from <= day);
-      const kind = rng.pick(kinds);
+      const own = Object.keys(KINDS).filter((k) => KINDS[k].lanes.includes(type) && KINDS[k].from <= day);
+      const kind = rng.pick(own.filter((k) => !KINDS[k].joins));
       const k = KINDS[kind];
+      const guest = own.find((g) => KINDS[g].joins === kind);
       lane.kind = kind;
       lane.dir = dir;
       lane.speed = k.speed * diff.speed * rng.range(0.85, 1.15);
-      lane.ents = fillLane(rng, k, diff.gap);
+      lane.ents = fillLane(rng, k, guest, diff.gap);
       if (k.naps) lane.nap = { sleeping: rng.next() < 0.5, timer: rng.range(0.5, 2) };
     }
-    lanes.push(lane);
-  }
-  lanes.push({ type: 'start' });
-
-  const start = STARTS[(day - 1) % STARTS.length];
-  placeLandmarks(rng, lanes, LANDMARKS.filter((p) => p.id !== start.id));
+    return lane;
+  });
 
   lanes.forEach((lane, r) => {
     if (lane.type === 'grass') lane.lamps = [lanes[r - 1], lanes[r + 1]].some((n) => n && MOVING[n.type]);
   });
-  if (!hasRoute(lanes)) {
-    for (const lane of lanes) {
-      if (lane.trees) lane.trees.length = 0;
-      if (lane.blocks) lane.blocks.length = 0;
-    }
-  }
+  if (!hasRoute(lanes)) for (const lane of lanes) if (lane.trees) lane.trees.length = 0;
 
   const s = seed >>> 0;
   return {
@@ -64,60 +60,42 @@ export function generateDay(day, seed) {
     bhawan: BHAWANS[(day - 1 + (s % BHAWANS.length)) % BHAWANS.length],
     menu: rng.pick(MENUS),
     seconds: diff.seconds,
-    start: start.id,
+    start: 'lhc',
     lanes,
   };
 }
 
-// Lane types from just under the mess down to just above the start.
-// LBS ground shows up at most once a day.
-function laneTypes(rng, maxRoads) {
-  const count = ROWS - 2;
-  const out = ['grass']; // a breather under the mess
-  let ground = false;
-  while (out.length < count) {
-    const r = rng.next();
-    let group = r < 0.45 ? Array(rng.int(1, maxRoads)).fill('road') : r < 0.65 ? ['track'] : r < 0.85 ? ['path'] : ['ground'];
-    if (group[0] === 'ground') {
-      if (ground) group = ['path'];
-      ground = true;
-    }
-    // Two dog tracks, footpaths or grounds in a row read as one big lane.
-    if (group[0] !== 'road' && out[out.length - 1] === group[0] && out.length < count) out.push('grass');
-    for (const t of group) if (out.length < count) out.push(t);
-    if (out.length < count && (group.length > 1 || rng.next() < 0.55)) out.push('grass');
-  }
-  return out;
+// Spreads a lane's landmarks across it: one gets a spot anywhere, two get
+// half the board each.
+function placeLandmarks(rng, ids) {
+  const share = COLS / Math.max(1, ids.length);
+  return ids.map((id, i) => {
+    const w = PLACES[id].w;
+    const from = Math.floor(i * share);
+    const to = Math.floor((i + 1) * share) - w;
+    return { id, w, col: rng.int(from, Math.max(from, to)) };
+  });
 }
 
-// Puts one or two campus landmarks on grass lanes, where they block the way
-// like trees do. Trees under a landmark are cleared.
-function placeLandmarks(rng, lanes, choices) {
-  const grass = lanes.map((lane, r) => (lane.type === 'grass' && r > 1 ? r : -1)).filter((r) => r > 0);
-  const count = Math.min(grass.length, rng.int(1, 2));
-  const pool = [...choices];
-  for (let i = 0; i < count && pool.length; i++) {
-    const r = grass.splice(rng.int(0, grass.length - 1), 1)[0];
-    const place = pool.splice(rng.int(0, pool.length - 1), 1)[0];
-    const col = rng.int(0, COLS - place.w);
-    const lane = lanes[r];
-    lane.blocks = [{ id: place.id, col, w: place.w }];
-    lane.trees = lane.trees.filter((c) => c < col - 1 || c > col + place.w);
-  }
-}
-
-// Spreads things along a lane. The last gap, across the wrap, is never
-// smaller than `gap` either.
-function fillLane(rng, k, gap) {
+// Spreads things along a lane. Now and then a guest (an e-buggy among the
+// e-rickshaws) takes a spot. The last gap, across the wrap, is never smaller
+// than `gap` either.
+function fillLane(rng, k, guest, gap) {
   const ents = [];
   const end = COLS + 2 - gap;
   let x = -2 + rng.range(0, 1.5);
+  let guests = 0;
   for (;;) {
-    const pack = rng.int(1, k.pack || 1);
-    const width = pack * k.len + (pack - 1) * PACK_GAP;
+    const g = guest && guests < KINDS[guest].most && rng.next() < KINDS[guest].odds ? KINDS[guest] : null;
+    if (g) guests += 1;
+    const len = g ? g.len : k.len;
+    const pack = g ? 1 : rng.int(1, k.pack || 1);
+    const width = pack * len + (pack - 1) * PACK_GAP;
     if (x + width > end) break;
     for (let i = 0; i < pack; i++) {
-      ents.push({ x: x + i * (k.len + PACK_GAP), len: k.len, phase: rng.range(0, 6), look: rng.int(0, 3) });
+      const e = { x: x + i * (len + PACK_GAP), len, phase: rng.range(0, 6), look: rng.int(0, 3) };
+      if (g) e.kind = guest;
+      ents.push(e);
     }
     x += width + rng.range(gap, gap + 2.6);
   }

@@ -1,6 +1,8 @@
-export const COLS = 9;
-export const ROWS = 12; // row 0 is the mess, the last row is where the day starts
-export const START = { col: 4, row: ROWS - 1 };
+import { ROUTE } from '../data/route.js';
+
+export const COLS = 15;
+export const ROWS = ROUTE.length; // row 0 is the mess, the last row is the start
+export const START = { col: Math.floor(COLS / 2), row: ROWS - 1 };
 
 export const LIVES = 3;
 export const HOP_TIME = 0.11; // seconds for one step
@@ -14,9 +16,8 @@ export const CLOCK = { open: 10, close: 30 };
 export function dayDifficulty(day) {
   const d = day - 1;
   return {
-    speed: Math.min(2.2, 1 + 0.12 * d), // multiplies every hazard's speed
+    speed: Math.min(2.2, 1 + 0.1 * d), // multiplies every hazard's speed
     gap: Math.max(1.6, 3.2 - 0.15 * d), // smallest empty stretch in a lane, in tiles
-    seconds: Math.max(24, 40 - 2 * d), // real seconds from 9:10 to 9:30
-    maxRoads: day === 1 ? 2 : 3, // most roads in a row without grass between
+    seconds: Math.max(45, 80 - 4 * d), // real seconds from 9:10 to 9:30
   };
 }

@@ -20,7 +20,8 @@ Thanks for helping people get to the mess on time. This repo is part of MergeFes
 | You want to... | Look at |
 | --- | --- |
 | Add a bhawan, a menu item or a funny message | `src/data/` |
-| Add a campus landmark or a new place to start from | `src/data/places.js` and a drawing in `src/sprites/places.js` |
+| Change the route or move a landmark | `src/data/route.js` |
+| Add a campus landmark | `src/data/places.js`, a drawing in `src/sprites/places.js`, and a spot in `src/data/route.js` |
 | Add something new that moves | `src/game/kinds.js`, a sprite in `src/sprites/`, and `src/sprites/index.js` |
 | Change how hard a day is | `dayDifficulty` in `src/game/config.js` |
 | Change how lanes are built | `src/game/level.js` |

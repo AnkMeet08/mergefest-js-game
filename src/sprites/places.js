@@ -141,6 +141,7 @@ export function drawLandmark(ctx, T, id, col, row, w) {
 
 // The bottom row: the forecourt in front of where the day starts.
 const FORECOURT = {
+  lhc: ['#8f7d6a', '#7f6e5c'],
   apj: ['#8f7d6a', '#7f6e5c'],
   gargi: ['#8f7d6a', '#7f6e5c'],
   mgcl: ['#8a4a37', '#74402f'],
@@ -150,7 +151,7 @@ const FORECOURT = {
 export function drawStart(ctx, T, id, row) {
   const y = row * T;
   const W = COLS * T;
-  const [ground, joint] = FORECOURT[id] || FORECOURT.apj;
+  const [ground, joint] = FORECOURT[id] || FORECOURT.lhc;
   ctx.fillStyle = ground;
   ctx.fillRect(0, y, W, T);
   ctx.fillStyle = joint;
@@ -181,9 +182,26 @@ export function drawLbs(ctx, T, row) {
   ctx.fillRect(0, y + T * 0.14, W, T * 0.74);
   ctx.fillStyle = 'rgba(255,255,255,0.55)';
   for (const f of [0.14, 0.38, 0.62, 0.86]) ctx.fillRect(0, y + T * f, W, Math.max(1, T * 0.02));
-  ctx.fillStyle = 'rgba(255,255,255,0.16)';
-  ctx.textAlign = 'center';
+}
+
+// The cricket field inside the LBS track, with the pitch in the middle.
+export function drawField(ctx, T, row) {
+  const y = row * T;
+  const W = COLS * T;
+  ctx.fillStyle = '#2f5a3e';
+  ctx.fillRect(0, y, W, T);
+  ctx.fillStyle = 'rgba(255,255,255,0.04)';
+  for (let c = 0; c < COLS; c += 2) ctx.fillRect(c * T, y, T, T);
+  const px = W / 2 - T * 0.9;
+  box(ctx, px, y + T * 0.32, T * 1.8, T * 0.36, T * 0.04, '#a8966a');
+  ctx.fillStyle = 'rgba(255,255,255,0.7)';
+  ctx.fillRect(px + T * 0.2, y + T * 0.32, Math.max(1, T * 0.025), T * 0.36);
+  ctx.fillRect(px + T * 1.6, y + T * 0.32, Math.max(1, T * 0.025), T * 0.36);
+  ctx.fillStyle = 'rgba(255,255,255,0.2)';
   ctx.textBaseline = 'middle';
-  fitText(ctx, 'LBS GROUND', T * 3, Math.round(T * 0.34), 900);
-  ctx.fillText('LBS GROUND', W / 2, y + T * 0.52);
+  fitText(ctx, 'LBS GROUND', T * 3.4, Math.round(T * 0.36), 900);
+  ctx.textAlign = 'left';
+  ctx.fillText('LBS GROUND', T * 0.4, y + T * 0.52);
+  ctx.textAlign = 'right';
+  ctx.fillText('LBS GROUND', W - T * 0.4, y + T * 0.52);
 }
