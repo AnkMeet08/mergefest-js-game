@@ -4,15 +4,27 @@
 
 A tiny campus game for Channel i's 404 page. You're lost on campus and the mess shuts 15 seconds after you start (10 seconds from day 3); the board counts it down ("Mess closes in 12s"). Walk the real way from the LHC to your bhawan mess: past the APJ and Gargi blocks, MGCL, the main road, the Main Building (James Thomason Building) and LBS ground. Don't get run over by a cycle, an e-rickshaw, the campus e-buggy or a prof on a scooter, don't walk into the joggers at LBS, don't wake the dogs, and don't lose your ID card to a monkey.
 
-- The map is a long, wide stretch of campus and the camera follows you up it. The route itself is in `src/data/route.js`.
-- Looks like Channel i: Lato, Semantic UI greys, and the visitor's own Channel i theme colour.
-- Plain JavaScript and canvas, no libraries. The whole game is about 16 KB gzipped.
-- Works with a keyboard, a mouse, or a phone (swipe or tap the board).
+## How to play
+
+| | Keyboard | Phone or mouse |
+| --- | --- | --- |
+| Step forward | `↑` or `W` | Tap the board, or swipe up |
+| Step back or sideways | `↓` `←` `→` or `S` `A` `D` | Swipe that way |
+| Pause | `P` or `Esc` | Switch to another tab |
+
+You have three lives. Getting hit costs one, and the run ends when you're out of them.
+
+- Make it before the mess shuts and you eat in the mess, with bonus points for every second to spare. Too late and the mess door says CLOSED, so you eat Maggi at the canteen next door for fewer points. Either way, the next day starts.
+- Reach the mess and your student sits down at a table outside the door and eats a thali of that night's menu, right on the board (a campus dog comes to watch), before the next day starts.
 - Pick up snacks on the way: a samosa for points, chai to keep the mess open a few seconds longer, and now and then a spare life.
 - Keep stepping forward without stopping to build a rush: double points after four quick steps, triple after eight.
-- Reach the mess and your student sits down at a table outside the door and eats a thali of that night's menu, right on the board (a campus dog comes to watch), before the next day starts.
-- Make it before the mess shuts and you eat in the mess, with bonus points for every second to spare. Too late and the mess door says CLOSED, so you eat Maggi at the canteen next door for fewer points. Either way, the next day starts.
 - Every day is a different bhawan's mess, and the traffic gets 5% faster.
+
+## What it's made of
+
+- The map is a long, wide stretch of campus and the camera follows you up it. The route itself is in `src/data/route.js`.
+- Looks like Channel i: Lato, Semantic UI greys, and the visitor's own Channel i theme colour.
+- Plain JavaScript and canvas, no libraries. The whole game is about 17 KB gzipped.
 - Everything is drawn in code. There are no image or sound files.
 
 ## Play it locally
@@ -20,6 +32,8 @@ A tiny campus game for Channel i's 404 page. You're lost on campus and the mess 
 You need Node.js 20 or newer.
 
 ```sh
+git clone https://github.com/IMGIITRoorkee/mergefest-js-game.git
+cd mergefest-js-game
 npm install
 npm run dev
 ```
@@ -91,7 +105,7 @@ The rules in `src/game/` never touch the page, so they can be tested with plain 
 
 ## Contributing
 
-This repo is part of MergeFest '26. Read [CONTRIBUTING.md](CONTRIBUTING.md) before you pick an issue.
+This repo is part of [MergeFest '26](https://mergefest.channeli.in), run by IMG, IIT Roorkee. Read [CONTRIBUTING.md](CONTRIBUTING.md), then pick something from the [open issues](https://github.com/IMGIITRoorkee/mergefest-js-game/issues).
 
 ## Licence
 
