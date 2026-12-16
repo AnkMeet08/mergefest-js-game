@@ -6,7 +6,7 @@ export const PLACES = {
   apj: { name: 'APJ block', w: 3 }, // APJ Abdul Kalam block, lecture hall complex
   gargi: { name: 'Gargi block', w: 3 }, // the other lecture hall complex block
   mgcl: { name: 'MGCL', w: 4 }, // Mahatma Gandhi Central Library
-  thomason: { name: 'Main Building', w: 5 }, // James Thomason Building
+  thomson: { name: 'Main Building', w: 5 }, // James Thomason Building
 };
 
 export function placeName(id) {
