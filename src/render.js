@@ -138,7 +138,7 @@ export function createRenderer(canvas) {
         glow(ctx, (COLS - 0.3) * T, y, 2 * T, FLOOD);
       }
       for (const b of lane.blocks || []) {
-        const gold = b.id === 'thomson';
+        const gold = b.id === 'thomason';
         glow(ctx, (b.col + b.w / 2) * T, y, (b.w / 2 + 0.6) * T, gold ? 'rgba(255,200,90,0.22)' : 'rgba(255,210,150,0.12)');
       }
       if (lane.kind === 'rickshaw' || lane.kind === 'scooter') {

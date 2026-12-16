@@ -27,7 +27,7 @@ function sign(ctx, T, text, cx, cy, maxW, plate, ink) {
 // James Thomason Building, the Main Building: a long cream front, floodlit
 // gold at night, with column porticoes at the middle and both ends and a dome
 // with a clock turret.
-function thomson(ctx, T, x, y, w) {
+function thomason(ctx, T, x, y, w) {
   const W = w * T;
   const cx = x + W / 2;
   ellipse(ctx, cx, y + T * 0.95, W * 0.52, T * 0.08, 'rgba(0,0,0,0.3)');
@@ -128,7 +128,7 @@ function lectureBlock(ctx, T, x, y, w, label, wall) {
 }
 
 const LANDMARKS = {
-  thomson,
+  thomason,
   mgcl,
   apj: (ctx, T, x, y, w) => lectureBlock(ctx, T, x, y, w, 'APJ BLOCK', '#cdab88'),
   gargi: (ctx, T, x, y, w) => lectureBlock(ctx, T, x, y, w, 'GARGI BLOCK', '#c39f86'),
@@ -145,7 +145,7 @@ const FORECOURT = {
   apj: ['#8f7d6a', '#7f6e5c'],
   gargi: ['#8f7d6a', '#7f6e5c'],
   mgcl: ['#8a4a37', '#74402f'],
-  thomson: ['#2c4a35', '#264030'],
+  thomason: ['#2c4a35', '#264030'],
 };
 
 export function drawStart(ctx, T, id, row) {
@@ -155,7 +155,7 @@ export function drawStart(ctx, T, id, row) {
   ctx.fillStyle = ground;
   ctx.fillRect(0, y, W, T);
   ctx.fillStyle = joint;
-  if (id === 'thomson') {
+  if (id === 'thomason') {
     ctx.fillStyle = '#6f7396';
     ctx.fillRect(0, y, W, T * 0.18);
   } else if (id === 'mgcl') {

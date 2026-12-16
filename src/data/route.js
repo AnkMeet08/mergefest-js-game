@@ -26,7 +26,7 @@ export const ROUTE = [
   { type: 'ground', area: 'LBS ground' },
   { type: 'grass', area: 'LBS ground' },
   { type: 'road', area: 'the Main Building' },
-  { type: 'grass', area: 'the Main Building', landmarks: ['thomson'] },
+  { type: 'grass', area: 'the Main Building', landmarks: ['thomason'] },
   { type: 'lawn', area: 'the Main Building' },
   { type: 'grass', area: 'the Main Building' },
   { type: 'road', area: 'the main road' },

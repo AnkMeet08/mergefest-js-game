@@ -66,7 +66,7 @@ export const BUMP = {
     "That's MGCL. The library doesn't have a back door.",
     'MGCL is silent. So is that wall.',
   ],
-  thomson: [
+  thomason: [
     'The Main Building has stood here for ages. It is not moving for you.',
     'That is the Main Building. Go round, the clock is ticking.',
   ],
